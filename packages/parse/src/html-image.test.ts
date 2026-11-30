@@ -20,6 +20,24 @@ describe('parseHtmlImage', () => {
     });
   });
 
+  it('decodes character references like a Markdown image does', () => {
+    // WordPress and Jetpack write `&#038;` between the parameters of an image URL.
+    const html =
+      '<img src="https://i0.wp.com/a.jpg?resize=300%2C200&#038;ssl=1" alt="Don&#8217;t &#x26; &copy; &nbsp;">';
+    expect(parseHtmlImage(html)).toMatchObject({
+      src: 'https://i0.wp.com/a.jpg?resize=300%2C200&ssl=1',
+      alt: 'Don\u2019t & \u00a9 \u00a0',
+    });
+    expect(parseHtmlImage('<img src="a.png?x=1&amp;y=2&unknown;z=&#xZZ;">')?.src).toBe(
+      'a.png?x=1&y=2&unknown;z=&#xZZ;',
+    );
+    const { root } = parse('- <img src="b.png?w=1&#38;h=2">\n- ![](b.png?w=1&#38;h=2)');
+    expect(root.children.map((child) => (child.content[0] as Image).url)).toEqual([
+      'b.png?w=1&h=2',
+      'b.png?w=1&h=2',
+    ]);
+  });
+
   it('ignores other attributes but drops anything malformed or extra', () => {
     expect(parseHtmlImage('<img src="a.png" onerror="alert(1)" align="right">')?.src).toBe('a.png');
     for (const html of [
