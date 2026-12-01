@@ -1,4 +1,6 @@
+import { decodeNamedCharacterReference } from 'decode-named-character-reference';
 import type { Html, Image, Nodes, Paragraph, Parent, Root } from 'mdast';
+import { decodeNumericCharacterReference } from 'micromark-util-decode-numeric-character-reference';
 
 export interface HtmlImage {
   src: string;
@@ -12,15 +14,15 @@ const TAG =
   /^<img((?:\s+[a-z][a-z0-9-]*(?:\s*=\s*(?:"[^"<>]*"|'[^'<>]*'|[^\s"'=<>`]+))?)*)\s*\/?>$/i;
 const ATTR = /([a-z][a-z0-9-]*)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'=<>`]+)))?/gi;
 const PIXELS = /^(\d+(?:\.\d+)?)(?:px)?$/;
-const ENTITIES: Record<string, string> = {
-  '&amp;': '&',
-  '&quot;': '"',
-  '&#39;': "'",
-  '&lt;': '<',
-  '&gt;': '>',
-};
+const REFERENCE = /&(?:#(\d{1,7})|#x([\da-f]{1,6})|([a-z][a-z\d]{1,31}));/gi;
 
-const decode = (value: string) => value.replace(/&(?:amp|quot|#39|lt|gt);/g, (e) => ENTITIES[e]);
+/** Decode character references the way the Markdown parser does for `![](url)`. */
+const decode = (value: string) =>
+  value.replace(REFERENCE, (match, dec?: string, hex?: string, name?: string) => {
+    if (dec) return decodeNumericCharacterReference(dec, 10);
+    if (hex) return decodeNumericCharacterReference(hex, 16);
+    return decodeNamedCharacterReference(name!) || match;
+  });
 
 function pixels(value: string | undefined): number | undefined {
   const match = value && PIXELS.exec(value.trim());
