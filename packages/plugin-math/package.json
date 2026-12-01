@@ -1,6 +1,6 @@
 {
   "name": "@markmap/plugin-math",
-  "version": "1.1.1",
+  "version": "1.1.2",
   "description": "TeX math in Markmap labels, rendered with MathJax",
   "homepage": "https://github.com/markmap/markmap#readme",
   "license": "MIT",
