@@ -172,6 +172,52 @@ describe('markmap', () => {
     expect(pageData(out).images).toEqual({});
   });
 
+  it('writes the full outline beside the input, including folded children', async () => {
+    await writeFile(
+      inDir('notes.md'),
+      '# A & B\n\n- **First** <!-- markmap: fold -->\n  - [Child](url)\n- Second',
+    );
+    expect(await run([inDir('notes.md'), '--opml'])).toBe(0);
+    expect(await readFile(inDir('notes.opml'), 'utf8')).toBe(
+      '<?xml version="1.0" encoding="UTF-8"?>\n' +
+        '<opml version="2.0"><head><title>A &amp; B</title></head><body>' +
+        '<outline text="A &amp; B"><outline text="First"><outline text="Child"/></outline>' +
+        '<outline text="Second"/></outline></body></opml>\n',
+    );
+    expect(open).not.toHaveBeenCalled();
+  });
+
+  it('exports sibling roots without an extra blank parent and escapes XML attributes', async () => {
+    expect(await run(['--opml', '-', '-o', '-'], '# "中文" & `<a>`\n\n# ![Tree](tree.png)')).toBe(
+      0,
+    );
+    expect(out).toContain(
+      '<body><outline text="&quot;中文&quot; &amp; &lt;a&gt;"/><outline text="Tree"/></body>',
+    );
+    expect(err).toBe('');
+  });
+
+  it('keeps the frontmatter title and preserves line breaks in outline text', async () => {
+    const markdown = '---\ntitle: Notes\n---\n\n- one  \n  two\u0001';
+    expect(await run(['--opml', '-', '-o', '-'], markdown)).toBe(0);
+    expect(out).toContain('<title>Notes</title>');
+    expect(out).toContain('<outline text="Notes"><outline text="one&#10;two\uFFFD"/></outline>');
+  });
+
+  it('always writes an outline and never opens an OPML export, even with an HTML suffix', async () => {
+    const file = inDir('out.html');
+    expect(await run(['-', '--opml', '-o', file], '')).toBe(0);
+    expect(await readFile(file, 'utf8')).toContain('<body><outline text=""/></body>');
+    expect(open).not.toHaveBeenCalled();
+  });
+
+  it('rejects conflicting export formats', async () => {
+    for (const flag of ['--svg', '--png']) {
+      expect(await run(['-', '--opml', flag, '-o', '-'])).toBe(2);
+    }
+    expect(out).toBe('');
+  });
+
   it('writes SVG with frontmatter, folds and inlined images', async () => {
     await writeFile(inDir('a.png'), Buffer.from(PIXEL, 'base64'));
     await writeFile(

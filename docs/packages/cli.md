@@ -31,6 +31,7 @@ Options:
   -o, --output <file>  Where to write; - for stdout. Defaults to the input's name.
       --svg            Write an SVG image instead
       --png            Write a PNG image instead
+      --opml           Write an OPML 2.0 outline instead
       --no-open        Do not open the page in a browser
       --no-toolbar     Leave the toolbar off the page
   -h, --help           Show this help
@@ -38,6 +39,10 @@ Options:
 ```
 
 Use `-` as the file to read from stdin. Images honor frontmatter and folds.
+
+Use `markmap notes.md --opml` to write `notes.opml` for import into other outliners.
+The export keeps the hierarchy and the plain text of each label, including folded
+branches. It omits block notes and formatting. Use `-o -` to write the outline to stdout.
 
 `--png` needs `@napi-rs/canvas`, and `--svg` measures text better with it:
 

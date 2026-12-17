@@ -19,6 +19,7 @@ import {
 } from '@markmap/render';
 import type { Image, Nodes } from 'mdast';
 import { inlineImages, localPath } from './inline-images';
+import { toOpml } from './opml';
 
 const USAGE = `Usage: markmap [options] <file.md>
 
@@ -29,6 +30,7 @@ Options:
   -o, --output <file>  Where to write; - for stdout. Defaults to the input's name.
       --svg            Write an SVG image instead
       --png            Write a PNG image instead
+      --opml           Write an OPML 2.0 outline instead
       --no-open        Do not open the page in a browser
       --no-toolbar     Leave the toolbar off the page
   -h, --help           Show this help
@@ -217,6 +219,7 @@ export async function main(argv: readonly string[], overrides: Partial<Io> = {})
         output: { type: 'string', short: 'o' },
         svg: { type: 'boolean' },
         png: { type: 'boolean' },
+        opml: { type: 'boolean' },
         'no-open': { type: 'boolean' },
         'no-toolbar': { type: 'boolean' },
         help: { type: 'boolean', short: 'h' },
@@ -236,14 +239,16 @@ export async function main(argv: readonly string[], overrides: Partial<Io> = {})
     io.stdout(`${await version()}\n`);
     return 0;
   }
-  if (positionals.length !== 1 || (values.svg && values.png)) {
+  const formats = (['svg', 'png', 'opml'] as const).filter((key) => values[key]);
+  if (positionals.length !== 1 || formats.length > 1) {
     io.stderr(USAGE);
     return 2;
   }
 
   const [input] = positionals;
   const stdin = input === '-';
-  const extension = values.svg ? '.svg' : values.png ? '.png' : '.html';
+  const format = formats.at(0) ?? 'html';
+  const extension = `.${format}`;
   const name = stdin ? 'markmap' : parsePath(input).name;
   const output =
     values.output ?? (stdin ? `${name}${extension}` : join(dirname(input), `${name}${extension}`));
@@ -256,11 +261,13 @@ export async function main(argv: readonly string[], overrides: Partial<Io> = {})
       io.stderr(`Not overwriting ${output}: it is ${used}. Choose another name with -o.\n`);
       return 1;
     }
-    const data = values.svg
-      ? await writeSvg(source, io)
-      : values.png
-        ? await writePng(source, io)
-        : await writeHtml(source, !values['no-toolbar'], io);
+    const writers = {
+      html: () => writeHtml(source, !values['no-toolbar'], io),
+      svg: () => writeSvg(source, io),
+      png: () => writePng(source, io),
+      opml: () => toOpml(parse(source.markdown, { plugins: [remarkMath] }).root),
+    };
+    const data = await writers[format]();
     if (output === '-') {
       io.stdout(data);
       return 0;
@@ -268,7 +275,7 @@ export async function main(argv: readonly string[], overrides: Partial<Io> = {})
     await mkdir(dirname(resolve(output)), { recursive: true });
     await writeFile(output, data);
     io.stderr(`Wrote ${output}\n`);
-    if (extname(output) === '.html' && !values.svg && !values.png && !values['no-open']) {
+    if (format === 'html' && extname(output) === '.html' && !values['no-open']) {
       io.open(resolve(output));
     }
     return 0;
