@@ -108,6 +108,7 @@ describe('markmap', () => {
   it('inlines local images, and only those', async () => {
     await mkdir(inDir('docs/img'), { recursive: true });
     await writeFile(inDir('docs/img/a b.png'), Buffer.from(PIXEL, 'base64'));
+    await writeFile(inDir('docs/img/c#1.png'), Buffer.from(PIXEL, 'base64'));
     await writeFile(inDir('secret.png'), 'secret');
     await writeFile(inDir('docs/img/notes.txt'), 'text');
     await symlink(inDir('secret.png'), inDir('docs/link.png'));
@@ -115,6 +116,7 @@ describe('markmap', () => {
       inDir('docs/a.md'),
       `# A
 - ![ok](img/a%20b.png)
+- ![hash](img/c%231.png)
 - ![up](../secret.png)
 - ![link](link.png)
 - ![abs](${inDir('secret.png')})
@@ -127,7 +129,10 @@ describe('markmap', () => {
     );
     await run([inDir('docs/a.md'), '--no-open']);
     const { images } = pageData(await readFile(inDir('docs/a.html'), 'utf8'));
-    expect(images).toEqual({ 'img/a%20b.png': `data:image/png;base64,${PIXEL}` });
+    expect(images).toEqual({
+      'img/a%20b.png': `data:image/png;base64,${PIXEL}`,
+      'img/c%231.png': `data:image/png;base64,${PIXEL}`,
+    });
     expect(err).toContain("../secret.png not included: outside the Markdown file's folder");
     expect(err).toContain('link.png not included: outside');
     expect(err).toContain('notes.txt not included: not a supported image type');
@@ -229,6 +234,10 @@ markmap:
     await writeFile(inDir('a.md'), '# A\n\n- ![a](my%20pic.png)');
     expect(await run([inDir('a.md'), '--svg', '-o', inDir('link.png')])).toBe(1);
     expect(await readFile(inDir('my pic.png'), 'utf8')).toBe('image');
+    await writeFile(inDir('c#1.png'), 'image');
+    await writeFile(inDir('a.md'), '# A\n\n- ![a](c%231.png)');
+    expect(await run([inDir('a.md'), '--svg', '-o', inDir('c#1.png')])).toBe(1);
+    expect(await readFile(inDir('c#1.png'), 'utf8')).toBe('image');
   });
 
   it('refuses to overwrite the input', async () => {

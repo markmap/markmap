@@ -86,7 +86,7 @@ const NETWORK_PATH = sep === '\\' ? /^[\\/]{2}/ : /^\/\//;
 
 async function readLocal(src: string, baseDir: string | undefined): Promise<Buffer> {
   if (baseDir == null) throw new Error(`Not reading ${src}: no baseDir`);
-  const decoded = decodeURI(src);
+  const decoded = decodeURIComponent(src);
   // Before `realpath`, which would already contact the host.
   if (NETWORK_PATH.test(decoded)) throw new Error(`Not reading ${src}: not a local path`);
   const base = await realpath(baseDir);

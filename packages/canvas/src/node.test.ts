@@ -128,12 +128,13 @@ describe('local images', () => {
     outside = join(root, 'secret.png');
     await mkdir(join(base, 'img'), { recursive: true });
     await writeFile(join(base, 'img', 'red square.png'), await square('#f00'));
+    await writeFile(join(base, 'img', 'red#1.png'), await square('#f00'));
     await writeFile(outside, await square('#00f'));
     await symlink(outside, join(base, 'link.png'));
   });
 
-  it('reads files inside baseDir', async () => {
-    const png = await renderPNG(tree('- ![x](img/red%20square.png)'), { baseDir: base, scale: 1 });
+  it.each(['img/red%20square.png', 'img/red%231.png'])('reads %s inside baseDir', async (src) => {
+    const png = await renderPNG(tree(`- ![x](${src})`), { baseDir: base, scale: 1 });
     expect(count(await pixels(png), RED)).toBe(100);
   });
 
@@ -148,7 +149,7 @@ describe('local images', () => {
   });
 
   it('refuses network paths without contacting the host', async () => {
-    const urls = ['//example.invalid/a.png'];
+    const urls = ['//example.invalid/a.png', '%2F%2Fexample.invalid/a.png'];
     if (sep === '\\') {
       urls.push(
         String.raw`\\example.invalid\share\a.png`,

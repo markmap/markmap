@@ -20,7 +20,7 @@ const NETWORK_PATH = sep === '\\' ? /^[\\/]{2}/ : /^\/\//;
 export function localPath(url: string, baseDir: string): string | undefined {
   if (!url || NOT_A_PATH.test(url)) return undefined;
   try {
-    const path = decodeURI(url);
+    const path = decodeURIComponent(url);
     return NETWORK_PATH.test(path) ? undefined : resolve(baseDir, path);
   } catch {
     return undefined;
@@ -32,7 +32,7 @@ async function toDataUrl(url: string, baseDir: string): Promise<string> {
   if (!type) throw new Error('not a supported image type');
   const base = await realpath(baseDir);
   // After `realpath`, so links cannot point out of the folder either.
-  const file = await realpath(resolve(base, decodeURI(url)));
+  const file = await realpath(resolve(base, decodeURIComponent(url)));
   const path = relative(base, file);
   if (path === '..' || path.startsWith(`..${sep}`) || isAbsolute(path)) {
     throw new Error("outside the Markdown file's folder");
