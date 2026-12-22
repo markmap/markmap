@@ -28,8 +28,11 @@ const ESCAPES: Record<string, string> = {
   "'": '&#39;',
 };
 
+/** XML 1.0 forbids these even as character references, and a viewer rejects the whole file. */
+const INVALID_XML_CHAR = /[^\t\n\r\u0020-\uD7FF\uE000-\uFFFD\u{10000}-\u{10FFFF}]/gu;
+
 export function escapeXml(value: string): string {
-  return value.replace(/[&<>"']/g, (char) => ESCAPES[char]);
+  return value.replace(INVALID_XML_CHAR, '\uFFFD').replace(/[&<>"']/g, (char) => ESCAPES[char]);
 }
 
 const num = (value: number) => String(Math.round(value * 100) / 100);
