@@ -76,8 +76,9 @@ const defaultIo: Io = {
   open: openFile,
 };
 
-/** Image URLs in a document, and whether it has math. */
-function inspect(markdown: string) {
+/** Share the document scan between the overwrite check and the exporter. */
+function inspect(source: Source) {
+  if (source.inspection) return source.inspection;
   const urls: string[] = [];
   let math = false;
   const visit = (node: Nodes) => {
@@ -86,10 +87,17 @@ function inspect(markdown: string) {
     const { type } = node as { type: string };
     if (type === 'math' || type === 'inlineMath') math = true;
   };
-  parse(markdown, {
+  const { root, frontmatter } = parse(source.markdown, {
     plugins: [remarkMath, () => (tree: Nodes) => walk(tree, visit)],
   });
-  return { urls, math };
+  const title = typeof frontmatter.title === 'string' ? frontmatter.title : '';
+  // remarkMath can strip dollar signs even in image alt text, where no math node remains.
+  source.inspection = {
+    urls,
+    math,
+    title: title || (source.markdown.includes('$') ? undefined : toPlainText(root.content)),
+  };
+  return source.inspection;
 }
 
 /** Folds as a view would start with them; exports have no reader to unfold anything. */
@@ -109,16 +117,16 @@ interface Source {
   markdown: string;
   /** `undefined` for stdin, whose images have no folder to come from. */
   file?: string;
+  inspection?: { urls: string[]; math: boolean; title?: string };
 }
 
 async function writeHtml(source: Source, toolbar: boolean, io: Io) {
-  const { urls, math } = inspect(source.markdown);
+  const { urls, math, title } = inspect(source);
   const { file, markdown } = source;
   const images = file ? await inlineImages(urls, dirname(file), warnWith(io)) : new Map();
-  const { root, frontmatter } = parse(markdown);
-  const title = typeof frontmatter.title === 'string' ? frontmatter.title : undefined;
+  const pageTitle = title ?? toPlainText(parse(markdown).root.content);
   return createPage({
-    title: title || toPlainText(root.content) || (file ? basename(file) : 'Markmap'),
+    title: pageTitle || (file ? basename(file) : 'Markmap'),
     data: { markdown, images: Object.fromEntries(images), toolbar },
     script: await io.client(math),
   });
@@ -145,9 +153,10 @@ async function loadNodeCanvas() {
   }
 }
 
-async function writeSvg({ markdown, file }: Source, io: Io) {
+async function writeSvg(source: Source, io: Io) {
+  const { markdown, file } = source;
   const images = file
-    ? await inlineImages(inspect(markdown).urls, dirname(file), warnWith(io))
+    ? await inlineImages(inspect(source).urls, dirname(file), warnWith(io))
     : new Map<string, string>();
   const parsed = parse(markdown, { plugins: [remarkMath, remarkReplaceImages(images)] });
   const { options, colorScheme, foldLevel } = documentOptions(parsed, io);
@@ -183,16 +192,17 @@ function fileIdentity(path: string) {
 }
 
 /** What `output` would destroy, if it is the input or an image the input uses. */
-async function conflict({ markdown, file }: Source, output: string) {
+async function conflict(source: Source, output: string) {
+  const { file } = source;
   if (!file) return undefined;
   const target = await fileIdentity(output);
   if (!target) return undefined;
   const sameFile = async (path: string) => {
-    const source = await fileIdentity(path);
-    return source?.dev === target.dev && source.ino === target.ino;
+    const candidate = await fileIdentity(path);
+    return candidate?.dev === target.dev && candidate.ino === target.ino;
   };
   if (await sameFile(file)) return 'the input';
-  const paths = inspect(markdown).urls.map((url) => localPath(url, dirname(file)));
+  const paths = inspect(source).urls.map((url) => localPath(url, dirname(file)));
   for (const path of paths) {
     if (path && (await sameFile(path))) return 'an image the input uses';
   }
