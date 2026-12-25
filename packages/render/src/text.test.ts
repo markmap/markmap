@@ -96,6 +96,18 @@ describe('layoutText', () => {
     expect(layout(text('aaa bbb ccc'), { wrapWidth: 70 }).width).toBe(70);
   });
 
+  it('measures the replacement for characters XML forbids', () => {
+    // Canvas measures a backspace as 0px, but U+FFFD is drawn in its place.
+    const measurer: Measurer = { measure: (t) => t.replaceAll('\b', '').length * 10 };
+    const content: Inline[] = [...text('a\b'), { type: 'strong', children: text('b') }];
+    const { runs, width } = layout(content, { ctx: { theme, measurer, node } });
+    expect(runs.map((run) => [run.text, run.x])).toEqual([
+      ['a\uFFFD', 0],
+      ['b', 20],
+    ]);
+    expect(width).toBe(30);
+  });
+
   it('breaks words longer than the line', () => {
     expect(lines(text('abcdefgh'), 30)).toEqual(['abc', 'def', 'gh']);
   });

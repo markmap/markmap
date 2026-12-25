@@ -270,6 +270,14 @@ markmap:
     expect(open).not.toHaveBeenCalled();
   });
 
+  it('replaces characters XML forbids in SVG text, as OPML does', async () => {
+    // Backspace and ESC come along when text is copied out of terminals and PDFs.
+    await run(['-', '--svg', '-o', '-'], '# A\u0008B\n\n- one\u001btwo\n- lone\ud800\ufffe');
+    expect(out).toContain('A\uFFFDB');
+    expect(out).toContain('one\uFFFDtwo');
+    expect(out).not.toMatch(/[^\t\n\r\u0020-\uD7FF\uE000-\uFFFD\u{10000}-\u{10FFFF}]/u);
+  });
+
   it('writes math in SVG', async () => {
     await writeFile(inDir('a.md'), '# A\n\n- $x^2$');
     await run([inDir('a.md'), '--svg', '-o', '-']);

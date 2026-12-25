@@ -9,6 +9,7 @@ import type {
   TextStyle,
 } from '@markmap/core';
 import { sanitizeUrl } from './content';
+import { replaceInvalidXmlChars } from './svg';
 
 type ImageInline = Extract<Inline, { type: 'image' }>;
 
@@ -72,7 +73,7 @@ const guess = ({ width, height }: ImageData): Size =>
 function altSize(alt: string, style: TextStyle, ctx: InlineContext): AtomSize {
   const { font } = style;
   return {
-    width: ctx.measurer.measure(alt, font),
+    width: ctx.measurer.measure(replaceInvalidXmlChars(alt), font),
     height: font.lineHeight,
     baseline: (font.lineHeight + font.size * 0.7) / 2,
   };
@@ -86,7 +87,13 @@ function altText(
 ): Primitive[] {
   if (!alt) return [];
   const { baseline } = altSize(alt, style, ctx);
-  const run = { text: alt, x: 0, y: baseline, font: style.font, fill: style.fill };
+  const run = {
+    text: replaceInvalidXmlChars(alt),
+    x: 0,
+    y: baseline,
+    font: style.font,
+    fill: style.fill,
+  };
   return [{ kind: 'text', x: box.x, y: box.y, runs: [run] }];
 }
 

@@ -2,13 +2,8 @@ import { type MarkmapNode, toPlainText } from '@markmap/core';
 import { escapeXml } from '@markmap/render';
 
 function label(node: MarkmapNode) {
-  // XML 1.0 forbids some characters even in character references.
-  const text = toPlainText(node.content).replace(
-    /[^\t\n\r\u0020-\uD7FF\uE000-\uFFFD\u{10000}-\u{10FFFF}]/gu,
-    '\uFFFD',
-  );
   // Literal whitespace in an XML attribute is normalized to spaces.
-  return escapeXml(text).replace(/[\t\n\r]/g, (c) => `&#${c.charCodeAt(0)};`);
+  return escapeXml(toPlainText(node.content)).replace(/[\t\n\r]/g, (c) => `&#${c.charCodeAt(0)};`);
 }
 
 function outline(node: MarkmapNode): string {
