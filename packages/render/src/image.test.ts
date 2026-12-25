@@ -78,6 +78,17 @@ describe('image content', () => {
     expect(JSON.stringify(result.primitives)).toContain('"text":"bad"');
   });
 
+  it('measures and draws alt text without characters XML forbids', () => {
+    const measured: string[] = [];
+    const result = renderTree(parse('# ![a\bb](x.png)').root, {
+      measurer: { measure: (text) => (measured.push(text), 10) },
+      plugins: [createImageContent({ allow: () => false })],
+    });
+    expect(measured).toContain('a\uFFFDb');
+    expect(measured).not.toContain('a\bb');
+    expect(JSON.stringify(result.primitives)).toContain('"text":"a\uFFFDb"');
+  });
+
   it('accepts raster data URLs only', () => {
     expect(sanitizeImageUrl('data:image/png;base64,iVBORw0KGgo=')).toBeDefined();
     expect(sanitizeImageUrl('data:image/svg+xml;base64,PHN2Zz4=')).toBeUndefined();

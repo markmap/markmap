@@ -12,6 +12,7 @@ import type {
   TextAlign,
   TextStyle,
 } from '@markmap/core';
+import { replaceInvalidXmlChars } from './svg';
 
 export interface TextLayout extends Size {
   /** Backgrounds, text, strike lines, atoms and link areas, in text coordinates. */
@@ -183,7 +184,7 @@ function toUnits(items: Item[], ctx: InlineContext): Unit[] {
         prevSpace ||
         ((CJK.test(segment[0]) || CJK.test(prevText.at(-1) ?? '')) &&
           !NO_BREAK_BEFORE.test(segment));
-      const value = space ? ' ' : segment;
+      const value = space ? ' ' : replaceInvalidXmlChars(segment);
       const unit = !current || breakable || current.space ? start(space) : current;
       const width = ctx.measurer.measure(value, item.style.font);
       const last = unit.items.at(-1);
