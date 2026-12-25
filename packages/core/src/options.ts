@@ -1,3 +1,5 @@
+import type { Direction } from './geometry';
+
 /**
  * Options that can be written in Markdown frontmatter under the `markmap` key and
  * apply to every theme. Themes add their own keys, see `Theme.options`.
@@ -21,6 +23,8 @@ export interface MarkmapJSONOptions {
   duration?: number;
   /** Name of a registered layout, such as `two-sided` or `org-chart`. */
   layout?: string;
+  /** `rtl` mirrors the map and lays labels out for right-to-left languages. */
+  direction?: Direction;
   /** Name of a registered theme, such as `cards`. Its own options apply on top. */
   theme?: string;
   /** `light`, `dark`, or `auto` to follow the reader's system setting. */
@@ -109,6 +113,7 @@ const CORE_SCHEMA: OptionSchema = {
   maxScale: validators.number(0.01),
   duration: validators.number(0),
   layout: validators.string(),
+  direction: validators.oneOf(['ltr', 'rtl']),
   theme: validators.string(),
   colorScheme: validators.oneOf(['light', 'dark', 'auto']),
 };

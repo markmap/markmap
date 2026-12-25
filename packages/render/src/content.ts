@@ -41,16 +41,18 @@ export const basicContent: ContentPlugin = {
     checkbox: {
       measure(_inline, style) {
         const size = Math.round(style.font.size * 0.8);
-        // The box sits on the baseline, followed by a small gap.
+        // The box sits on the baseline, with a small gap between it and the text.
         return { width: size + style.font.size * 0.35, height: size, baseline: size };
       },
-      render(inline, box, style) {
+      render(inline, box, style, ctx) {
         const size = box.height;
+        const x = ctx.direction === 'rtl' ? box.x + box.width - size : box.x;
+        const { y } = box;
         const stroke = Math.max(1, style.font.size / 12);
         const frame = {
           kind: 'rect' as const,
-          x: box.x + stroke / 2,
-          y: box.y + stroke / 2,
+          x: x + stroke / 2,
+          y: y + stroke / 2,
           w: size - stroke,
           h: size - stroke,
           r: size * 0.2,
@@ -59,7 +61,6 @@ export const basicContent: ContentPlugin = {
           fill: inline.checked ? 'var(--mm-checkbox)' : 'none',
         };
         if (!inline.checked) return [frame];
-        const [x, y] = [box.x, box.y];
         return [
           frame,
           {
@@ -93,9 +94,9 @@ export const noteContent: ContentPlugin = {
         // Center the dot on the middle of lowercase letters.
         return { width: gap + dot, height: dot, baseline: dot / 2 + style.font.size * 0.27 };
       },
-      render(_inline, box) {
+      render(_inline, box, _style, ctx) {
         const dot = box.height;
-        const x = box.x + box.width - dot;
+        const x = ctx.direction === 'rtl' ? box.x : box.x + box.width - dot;
         const hit = Math.max(16, dot * 2.5);
         return [
           { kind: 'rect', x, y: box.y, w: dot, h: dot, r: dot / 2, fill: 'var(--mm-note-dot)' },

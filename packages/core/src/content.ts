@@ -41,6 +41,8 @@ export interface InlineContext {
   node: MarkmapNode;
   /** Label wrap width in px; `0` or missing when labels do not wrap. */
   wrapWidth?: number;
+  /** Base direction of the label. Defaults to `ltr`. */
+  direction?: Direction;
   /**
    * Report work that will change a measurement, such as an image loading to learn its
    * size. The caller renders again once it settles; plugins should cache the result so

@@ -346,7 +346,7 @@ export function layoutText(content: readonly Inline[], options: TextLayoutOption
   const reg = registry(plugins);
   const lines = toPieces(
     breakLines(toUnits(flatten(content, style, reg, ctx), ctx), options.wrapWidth ?? 0, ctx),
-    'ltr',
+    ctx.direction ?? 'ltr',
     ctx,
   );
 

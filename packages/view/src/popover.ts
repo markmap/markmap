@@ -1,4 +1,4 @@
-import type { Rect } from '@markmap/core';
+import type { Direction, Rect } from '@markmap/core';
 
 const STYLE_ID = 'markmap-popover-style';
 
@@ -32,9 +32,10 @@ const CSS = `
   color: var(--mm-code-text, #555);
   font: 0.9em ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 }
+.markmap-popover pre, .markmap-popover code { direction: ltr; unicode-bidi: isolate; }
 .markmap-popover pre { padding: 8px; overflow: auto; border-radius: 4px; background: var(--mm-code-bg, #f0f0f0); }
 .markmap-popover pre code { padding: 0; background: none; }
-.markmap-popover blockquote { padding-left: 0.8em; border-left: 3px solid rgba(0, 0, 0, 0.15); color: inherit; opacity: 0.85; }
+.markmap-popover blockquote { padding-inline-start: 0.8em; border-inline-start: 3px solid rgba(0, 0, 0, 0.15); color: inherit; opacity: 0.85; }
 .markmap-popover table { border-collapse: collapse; }
 .markmap-popover th, .markmap-popover td { padding: 2px 8px; border: 1px solid rgba(0, 0, 0, 0.15); }
 .markmap-popover mark { background: var(--mm-mark-bg, #ffeaa7); color: inherit; }
@@ -66,19 +67,28 @@ const MARGIN = 8;
 export class Popover {
   readonly el: HTMLDivElement;
 
-  constructor(doc: Document, html: string, tokens: Record<string, string>) {
+  constructor(
+    doc: Document,
+    html: string,
+    tokens: Record<string, string>,
+    private direction: Direction = 'ltr',
+  ) {
     ensureStyle(doc);
     this.el = doc.createElement('div');
     this.el.className = 'markmap-popover';
     this.el.setAttribute('role', 'dialog');
     this.el.tabIndex = -1;
+    this.el.dir = direction;
     for (const [name, value] of Object.entries(tokens))
       this.el.style.setProperty(`--${name}`, value);
     this.el.innerHTML = html;
     doc.body.append(this.el);
   }
 
-  /** Place below `anchor` (a rect in viewport coordinates), or above when there is no room. */
+  /**
+   * Place below `anchor` (a rect in viewport coordinates), or above when there is no room,
+   * lined up with the side its text starts on.
+   */
   position(anchor: Rect): void {
     const view = this.el.ownerDocument.defaultView;
     const vw = view?.innerWidth ?? 0;
@@ -87,7 +97,8 @@ export class Popover {
     const below = anchor.y + anchor.height + GAP;
     const above = anchor.y - GAP - height;
     const top = below + height <= vh - MARGIN || above < MARGIN ? below : above;
-    const left = Math.min(Math.max(MARGIN, anchor.x), Math.max(MARGIN, vw - width - MARGIN));
+    const start = this.direction === 'rtl' ? anchor.x + anchor.width - width : anchor.x;
+    const left = Math.min(Math.max(MARGIN, start), Math.max(MARGIN, vw - width - MARGIN));
     this.el.style.top = `${Math.round(top)}px`;
     this.el.style.left = `${Math.round(left)}px`;
   }
