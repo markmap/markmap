@@ -16,7 +16,7 @@ Only headings and list items become nodes. A paragraph becomes a [note](guide/wr
 
 ## Why was my HTML dropped?
 
-Labels and notes are structured data, not HTML, which is what makes clean SVG and PNG exports possible, and keeps Markdown from strangers safe to show. The exceptions are [magic comments](guide/magic-comments.md) and a single [`<img>` tag](guide/writing.md#images).
+Labels and notes are structured data, not HTML, which is what makes clean SVG and PNG exports possible, and keeps Markdown from strangers safe to show. The exceptions are `<br>`, [magic comments](guide/magic-comments.md) and a single [`<img>` tag](guide/writing.md#images).
 
 ## Which renderer should I use?
 
