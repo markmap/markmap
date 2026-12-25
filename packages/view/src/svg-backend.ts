@@ -33,6 +33,8 @@ export class SvgDomBackend implements ViewBackend {
     const doc = svg.ownerDocument;
     this.style = doc.createElementNS(SVG_NS, 'style');
     this.root = doc.createElementNS(SVG_NS, 'g');
+    // Labels set their own direction; one inherited from the page would misplace them.
+    this.root.setAttribute('direction', 'ltr');
     svg.append(this.style, this.root);
   }
 

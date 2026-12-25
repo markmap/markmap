@@ -87,6 +87,22 @@ describe('drawPrimitives', () => {
     expect(draw([{ kind: 'path', d: 'M0,0', fill: 'var(--mm-x)' }])).toEqual([]);
   });
 
+  it('draws right-to-left runs from their left end', () => {
+    const seen: string[][] = [];
+    const ctx = {
+      fillText: (text: string) => seen.push([text, ctx.direction, ctx.textAlign]),
+    } as unknown as CanvasRenderingContext2D;
+    const runs: TextRun[] = [
+      { text: 'אב', x: 0, y: 10, font, direction: 'rtl' },
+      { text: 'ab', x: 20, y: 10, font },
+    ];
+    drawPrimitives(ctx, [{ kind: 'text', x: 0, y: 0, runs }], { tokens: {} });
+    expect(seen).toEqual([
+      ['אב', 'rtl', 'left'],
+      ['ab', 'ltr', 'left'],
+    ]);
+  });
+
   it('draws each text run with its own font and color', () => {
     const runs: TextRun[] = [
       { text: 'a', x: 1, y: 10, font, fill: 'var(--mm-a)' },

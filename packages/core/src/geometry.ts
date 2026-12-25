@@ -15,6 +15,9 @@ export type Matrix = [number, number, number, number, number, number];
 
 export type Side = 'left' | 'right' | 'top' | 'bottom';
 
+/** The way text reads. */
+export type Direction = 'ltr' | 'rtl';
+
 /** Where an edge leaves or enters a node, and which side it faces. */
 export interface Anchor extends Point {
   side: Side;

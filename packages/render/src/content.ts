@@ -22,6 +22,7 @@ export const basicContent: ContentPlugin = {
     delete: (_inline, style) => ({ decoration: { strike: style.fill } }),
     mark: () => ({ decoration: { background: 'var(--mm-mark-bg)', radius: 2 } }),
     inlineCode: (_inline, style, ctx) => ({
+      direction: 'ltr',
       font: {
         family: ctx.theme.codeFontFamily,
         size: style.font.size * 0.875,

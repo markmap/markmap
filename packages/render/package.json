@@ -30,6 +30,7 @@
   },
   "dependencies": {
     "@markmap/core": "workspace:*",
+    "bidi-js": "^1.1.0",
     "d3-flextree": "^2.1.2"
   },
   "devDependencies": {

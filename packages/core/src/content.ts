@@ -1,5 +1,5 @@
 import type { Root as HastRoot } from 'hast';
-import type { Rect, Size } from './geometry';
+import type { Direction, Rect, Size } from './geometry';
 import type { FontStyle, Paint, Primitive } from './primitives';
 import type { Measurer, Theme } from './theme';
 import type { Inline, MarkmapNode } from './types';
@@ -28,6 +28,11 @@ export interface StyleResult {
   font?: Partial<FontStyle>;
   fill?: Paint;
   decoration?: Decoration;
+  /**
+   * Lay the content out in this direction, apart from the text around it. Code needs it:
+   * `--flag` would become `flag--` in right-to-left text.
+   */
+  direction?: Direction;
 }
 
 export interface InlineContext {

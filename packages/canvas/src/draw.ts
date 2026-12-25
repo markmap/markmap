@@ -156,6 +156,7 @@ export function drawPrimitives(
         currentFont = font;
       }
       ctx.fillStyle = paint(run.fill) ?? DEFAULT_TEXT_FILL;
+      ctx.direction = run.direction ?? 'ltr';
       ctx.fillText(run.text, p.x + run.x, p.y + run.y);
     }
   };
@@ -243,7 +244,8 @@ export function drawPrimitives(
     }
   };
 
-  ctx.textAlign = 'start';
+  // Not `start`, which is on the right in right-to-left text.
+  ctx.textAlign = 'left';
   ctx.textBaseline = 'alphabetic';
   draw(primitives, true);
 }
