@@ -35,6 +35,7 @@ export interface PresenceStyle {
   transform?: Matrix;
 }
 
+/** Physical, so it does not depend on the text's direction: `start` is left and `end` is right. */
 export type TextAlign = 'start' | 'center' | 'end';
 
 export interface Theme {
@@ -57,7 +58,7 @@ export interface Theme {
     minHeight?: number;
     /** Box size from content size. Defaults to content plus padding, at least `minHeight` tall. */
     measure?(content: Size, node: MarkmapNode, ctx: MeasureContext): Size;
-    /** Alignment of wrapped label lines. Defaults to `start`. */
+    /** Alignment of wrapped label lines. Defaults to `start`, or `end` in right-to-left maps. */
     textAlign?(ctx: NodeContext): TextAlign;
     /**
      * How a node looks while `presence` goes from 0 (absent) to 1 (shown), as it enters

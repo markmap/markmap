@@ -1,5 +1,5 @@
 import type { Root as HastRoot } from 'hast';
-import type { Rect, Size } from './geometry';
+import type { Direction, Rect, Size } from './geometry';
 import type { FontStyle, Paint, Primitive } from './primitives';
 import type { Measurer, Theme } from './theme';
 import type { Inline, MarkmapNode } from './types';
@@ -28,6 +28,11 @@ export interface StyleResult {
   font?: Partial<FontStyle>;
   fill?: Paint;
   decoration?: Decoration;
+  /**
+   * Lay the content out in this direction, apart from the text around it. Code needs it:
+   * `--flag` would become `flag--` in right-to-left text.
+   */
+  direction?: Direction;
 }
 
 export interface InlineContext {
@@ -36,6 +41,8 @@ export interface InlineContext {
   node: MarkmapNode;
   /** Label wrap width in px; `0` or missing when labels do not wrap. */
   wrapWidth?: number;
+  /** Base direction of the label. Defaults to `ltr`. */
+  direction?: Direction;
   /**
    * Report work that will change a measurement, such as an image loading to learn its
    * size. The caller renders again once it settles; plugins should cache the result so

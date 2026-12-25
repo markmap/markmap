@@ -1,4 +1,4 @@
-import type { Matrix, Rect } from './geometry';
+import type { Direction, Matrix, Rect } from './geometry';
 
 /** A CSS color, usually `var(--mm-…)` so themes and user CSS apply. */
 export type Paint = string;
@@ -15,13 +15,18 @@ export interface FontStyle {
   lineHeight: number;
 }
 
-/** A piece of text with one font and color. `x`/`y` are the baseline start, relative to the text primitive. */
+/**
+ * A piece of text with one font and color. `x`/`y` are the left end of the baseline,
+ * whatever the direction, relative to the text primitive.
+ */
 export interface TextRun {
   text: string;
   x: number;
   y: number;
   font: FontStyle;
   fill?: Paint;
+  /** Base direction for shaping the text. Defaults to `ltr`. */
+  direction?: Direction;
   /** Measured width, when known, so backends can skip measuring text they only sketch. */
   width?: number;
 }

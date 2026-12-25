@@ -60,6 +60,28 @@ Top-down, for hierarchies. `levelGap` is the gap between levels.
 - Code
 ```
 
+### Right to left
+
+`direction: rtl` mirrors any layout and lays labels and notes out from right to left. Inline code stays left to right.
+
+```md
+---
+markmap:
+  direction: rtl
+---
+
+# مشروع
+
+## التخطيط
+
+- الأهداف
+- الميزانية
+
+## التنفيذ
+
+- التصميم
+```
+
 ## Themes
 
 ### classic

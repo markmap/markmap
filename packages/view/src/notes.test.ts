@@ -170,6 +170,17 @@ describe('note popover', () => {
     expect(document.querySelector('.markmap-popover')).toBeNull();
   });
 
+  it('follows the direction of the map', async () => {
+    const mm = create();
+    const id = mm.result!.layout.nodes[1].node.id;
+    await mm.openNotes(id);
+    expect(document.querySelector<HTMLElement>('.markmap-popover')!.dir).toBe('ltr');
+    mm.setOptions({ direction: 'rtl' });
+    await mm.openNotes(id);
+    expect(document.querySelector<HTMLElement>('.markmap-popover')!.dir).toBe('rtl');
+    mm.closeNotes();
+  });
+
   it('does nothing for nodes without notes', async () => {
     const mm = create();
     await mm.openNotes(mm.result!.layout.nodes[2].node.id);

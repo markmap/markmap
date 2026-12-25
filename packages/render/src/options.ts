@@ -73,7 +73,7 @@ export function configureTheme(
 }
 
 /** Markdown option keys that map straight onto render options. */
-const RENDER_KEYS = ['wrapWidth', 'levelGap', 'siblingGap'] as const;
+const RENDER_KEYS = ['wrapWidth', 'levelGap', 'siblingGap', 'direction'] as const;
 
 /**
  * Validate untrusted Markdown options (usually `frontmatter.markmap`) and apply them on
@@ -87,7 +87,7 @@ export function resolveRenderOptions<T extends Partial<RenderOptions>>(
   const core = readJSONOptions(input);
   const result: T & Partial<RenderOptions> = { ...base };
   for (const key of RENDER_KEYS) {
-    if (core.options[key] != null) result[key] = core.options[key];
+    if (core.options[key] != null) Object.assign(result, { [key]: core.options[key] });
   }
   const pickWarnings: string[] = [];
   const layout = pick('layout', core.options.layout, layouts, pickWarnings);

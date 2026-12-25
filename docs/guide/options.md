@@ -31,6 +31,12 @@ Type: `string`, default: `tree`
 
 One of `tree`, `two-sided` and `org-chart`.
 
+### direction
+
+Type: `'ltr' | 'rtl'`, default: `ltr`
+
+`rtl` is for right-to-left languages such as Arabic, Hebrew and Persian. See [Right to left](themes-and-layouts.md#right-to-left).
+
 ### colorScheme
 
 Type: `'light' | 'dark' | 'auto'`, default: `light`

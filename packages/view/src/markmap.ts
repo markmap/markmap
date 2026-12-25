@@ -653,7 +653,12 @@ export class Markmap {
       highlight: this.options.highlight,
     });
     if (request !== this.popoverRequest) return;
-    const popover = new Popover(this.element.ownerDocument, html, this.currentTokens());
+    const popover = new Popover(
+      this.element.ownerDocument,
+      html,
+      this.currentTokens(),
+      this.options.direction,
+    );
     popover.el.setAttribute('aria-label', 'Notes');
     this.popover = { id, popover };
     this.positionPopover();

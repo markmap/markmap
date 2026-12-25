@@ -93,6 +93,7 @@ function altText(
     y: baseline,
     font: style.font,
     fill: style.fill,
+    ...(ctx.direction === 'rtl' && { direction: ctx.direction }),
   };
   return [{ kind: 'text', x: box.x, y: box.y, runs: [run] }];
 }

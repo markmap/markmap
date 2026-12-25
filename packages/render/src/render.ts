@@ -1,4 +1,5 @@
 import {
+  type Direction,
   type ContentPlugin,
   type FrameNode,
   type InlineContext,
@@ -23,6 +24,7 @@ import {
   translate,
   unionRects,
 } from '@markmap/core';
+import { mirrorLayout } from './layouts/mirror';
 import { treeLayout, visibleNodes } from './layouts/tree';
 import { defaultContentPlugins } from './default-plugins';
 import { layoutText, type TextLayout, transformContent } from './text';
@@ -39,6 +41,8 @@ export interface RenderOptions {
   wrapWidth?: number;
   levelGap?: number;
   siblingGap?: number;
+  /** `rtl` mirrors the layout and lays labels out right to left. Defaults to `ltr`. */
+  direction?: Direction;
   /** Inline content renderers. Defaults to {@link defaultContentPlugins}. */
   plugins?: readonly ContentPlugin[];
 }
@@ -92,6 +96,7 @@ function labelLayout(
     measurer: options.measurer,
     node,
     wrapWidth: options.wrapWidth,
+    direction: options.direction,
     defer,
   };
   return layoutText(transformContent(plugins, ctx), {
@@ -158,19 +163,21 @@ export function renderTree(root: MarkmapNode, options: RenderOptions): RenderRes
     }
     return ctx;
   };
-  const layout = (options.layout ?? treeLayout).layout(root, {
+  const rtl = options.direction === 'rtl';
+  const placed = (options.layout ?? treeLayout).layout(root, {
     sizes: new Map([...measured].map(([id, { box }]) => [id, box])),
     folded: options.folded,
     levelGap: options.levelGap,
     siblingGap: options.siblingGap,
   });
+  const layout = rtl ? mirrorLayout(placed) : placed;
 
   const state: DrawState = {
     nodes: layout.nodes.map((item) => {
       const ctx = contextOf(item);
       let { text } = measured.get(item.node.id)!;
       // Alignment depends on the direction, known only now; one line needs no alignment.
-      const align = theme.node.textAlign?.(ctx) ?? 'start';
+      const align = theme.node.textAlign?.(ctx) ?? (rtl ? 'end' : 'start');
       if (align !== 'start' && text.lines > 1) text = labelLayout(item.node, theme, options, align);
       return {
         node: item.node,

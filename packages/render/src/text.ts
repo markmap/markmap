@@ -3,6 +3,7 @@ import type {
   AtomSize,
   ContentPlugin,
   Decoration,
+  Direction,
   Inline,
   InlineContext,
   InlineStyler,
@@ -12,6 +13,7 @@ import type {
   TextAlign,
   TextStyle,
 } from '@markmap/core';
+import { bidiLevels, hasRtl, OBJECT, visualOrder } from './bidi';
 import { replaceInvalidXmlChars } from './svg';
 
 export interface TextLayout extends Size {
@@ -31,9 +33,11 @@ export interface TextLayoutOptions {
   align?: TextAlign;
 }
 
-/** A styled inline node with a decoration; items inside it share the same span object. */
+/** A decorated or isolated inline node; items inside it share the same span object. */
 interface Span {
   decoration: Decoration;
+  /** Set when the content has its own direction, apart from the text around it. */
+  direction?: Direction;
   style: TextStyle;
 }
 
@@ -122,9 +126,14 @@ function flatten(
           font: { ...style.font, ...result.font },
           fill: result.fill ?? style.fill,
         };
-        const span = result.decoration && { decoration: result.decoration, style: inner };
+        const { decoration, direction } = result;
+        const span = (decoration || direction) && {
+          decoration: decoration ?? {},
+          direction,
+          style: inner,
+        };
         const innerSpans = span ? [...spans, span] : spans;
-        const padding = result.decoration?.padding ?? 0;
+        const padding = decoration?.padding ?? 0;
         if (padding) items.push({ kind: 'pad', style: inner, spans: innerSpans, width: padding });
         if ('value' in node) text(node.value, inner, innerSpans);
         else if ('children' in node) visit(node.children as Inline[], inner, innerSpans);
@@ -221,13 +230,21 @@ function splitUnit(unit: Unit, ctx: InlineContext): Unit[] {
   return result;
 }
 
-function breakLines(units: Unit[], wrapWidth: number, ctx: InlineContext): Unit[][] {
+/** `hard` lines start after a line break in the content, others where the label wrapped. */
+interface Line {
+  items: Item[];
+  hard: boolean;
+}
+
+function breakLines(units: Unit[], wrapWidth: number, ctx: InlineContext): Line[] {
   const lines: Unit[][] = [[]];
+  const hard = new Set<Unit[]>();
   let lineWidth = 0;
   const push = (unit: Unit) => {
     const line = lines.at(-1)!;
     if (unit.newline) {
       lines.push([]);
+      hard.add(lines.at(-1)!);
       lineWidth = 0;
       return;
     }
@@ -246,21 +263,90 @@ function breakLines(units: Unit[], wrapWidth: number, ctx: InlineContext): Unit[
   };
   units.forEach(push);
   for (const line of lines) while (line.at(-1)?.space) line.pop();
-  return lines;
+  return lines.map((line) => ({
+    items: line.flatMap((unit) => unit.items),
+    hard: hard.has(line),
+  }));
 }
 
-interface Placed {
+/** An item, or part of one, whose text all runs one way. Odd levels run right to left. */
+interface Piece {
   item: Item;
+  level: number;
+}
+
+interface Placed extends Piece {
   x: number;
+}
+
+const ISOLATE = { ltr: '\u2066', rtl: '\u2067' };
+const POP_ISOLATE = '\u2069';
+
+/** Split the items of each line where the text direction changes, keeping reading order. */
+function toPieces(lines: Line[], base: Direction, ctx: InlineContext): Piece[][] {
+  const isolated = (item: Item) => item.spans.filter((span) => span.direction);
+  const mixed =
+    base === 'rtl' ||
+    lines.some(({ items }) =>
+      items.some(
+        (item) =>
+          (item.kind === 'text' && hasRtl(item.text)) ||
+          isolated(item).some((span) => span.direction === 'rtl'),
+      ),
+    );
+  if (!mixed) return lines.map(({ items }) => items.map((item) => ({ item, level: 0 })));
+
+  // Directions depend on the whole paragraph, so resolve them before looking at lines.
+  let text = '';
+  let open: Span[] = [];
+  const starts = new Map<Item, number>();
+  const isolate = (next: Span[]) => {
+    let shared = 0;
+    while (shared < open.length && open[shared] === next[shared]) shared++;
+    text += POP_ISOLATE.repeat(open.length - shared);
+    for (const span of next.slice(shared)) text += ISOLATE[span.direction!];
+    open = next;
+  };
+  lines.forEach(({ items, hard }, index) => {
+    if (hard) {
+      isolate([]);
+      text += '\n';
+    } else if (index) text += ' ';
+    for (const item of items) {
+      isolate(isolated(item));
+      starts.set(item, text.length);
+      text += item.kind === 'text' ? item.text : OBJECT;
+    }
+  });
+  const levels = bidiLevels(text, base);
+
+  return lines.map(({ items }) =>
+    items.flatMap((item): Piece[] => {
+      const start = starts.get(item)!;
+      if (item.kind !== 'text') return [{ item, level: levels[start] }];
+      const pieces: Piece[] = [];
+      let from = 0;
+      for (let to = 1; to <= item.text.length; to++) {
+        const level = levels[start + from];
+        if (to < item.text.length && levels[start + to] === level) continue;
+        const part = item.text.slice(from, to);
+        const whole = part.length === item.text.length;
+        const width = whole ? item.width : ctx.measurer.measure(part, item.style.font);
+        pieces.push({ item: whole ? item : { ...item, text: part, width }, level });
+        from = to;
+      }
+      return pieces;
+    }),
+  );
 }
 
 /** Lay out inline content into runs, decorations and atoms, wrapping at `wrapWidth`. */
 export function layoutText(content: readonly Inline[], options: TextLayoutOptions): TextLayout {
   const { style, plugins, ctx } = options;
   const reg = registry(plugins);
-  const lines = breakLines(
-    toUnits(flatten(content, style, reg, ctx), ctx),
-    options.wrapWidth ?? 0,
+  const lines = toPieces(
+    breakLines(toUnits(flatten(content, style, reg, ctx), ctx), options.wrapWidth ?? 0, ctx),
+    ctx.direction ?? 'ltr',
     ctx,
   );
 
@@ -271,19 +357,18 @@ export function layoutText(content: readonly Inline[], options: TextLayoutOption
   const atoms: Primitive[] = [];
   const links: Primitive[] = [];
   const runs: TextRun[] = [];
-  const lineWidths = lines.map((line) =>
-    line.reduce((sum, unit) => sum + unit.items.reduce((w, item) => w + item.width, 0), 0),
-  );
+  const lineWidths = lines.map((line) => line.reduce((sum, { item }) => sum + item.width, 0));
   const width = Math.max(0, ...lineWidths);
   const alignFactor = { start: 0, center: 0.5, end: 1 }[options.align ?? 'start'];
   let top = 0;
 
   for (const [index, line] of lines.entries()) {
+    /** From left to right. */
     const placed: Placed[] = [];
     let x = (width - lineWidths[index]) * alignFactor;
-    for (const item of line.flatMap((unit) => unit.items)) {
-      placed.push({ item, x });
-      x += item.width;
+    for (const piece of visualOrder(line)) {
+      placed.push({ ...piece, x });
+      x += piece.item.width;
     }
 
     // Tall atoms push the baseline down and the line taller.
@@ -297,18 +382,24 @@ export function layoutText(content: readonly Inline[], options: TextLayoutOption
     const baseline = top + ascent;
     const lineHeight = ascent + descent;
 
-    for (const { item, x: itemX } of placed) {
+    // Runs go in reading order, which is what selecting and copying text follow.
+    const xOf = new Map(placed.map(({ item, x: itemX }) => [item, itemX]));
+    let lastLevel: number | undefined;
+    for (const { item, level } of line) {
+      const itemX = xOf.get(item)!;
       if (item.kind === 'text') {
+        const rtl = level % 2 === 1;
         const last = runs.at(-1);
         if (
           last &&
-          last.y === baseline &&
+          lastLevel === level &&
           last.font === item.style.font &&
           last.fill === item.style.fill &&
-          last.x + (last.width ?? 0) === itemX
+          (rtl ? itemX + item.width === last.x : last.x + (last.width ?? 0) === itemX)
         ) {
           last.text += item.text;
           last.width = (last.width ?? 0) + item.width;
+          if (rtl) last.x = itemX;
         } else {
           const run: TextRun = {
             text: item.text,
@@ -318,8 +409,10 @@ export function layoutText(content: readonly Inline[], options: TextLayoutOption
             fill: item.style.fill,
             width: item.width,
           };
+          if (rtl) run.direction = 'rtl';
           runs.push(run);
         }
+        lastLevel = level;
       } else if (item.kind === 'atom') {
         const box = {
           x: itemX,
@@ -331,16 +424,22 @@ export function layoutText(content: readonly Inline[], options: TextLayoutOption
       }
     }
 
-    // One decoration piece per span per line, covering every item inside the span.
-    const extents = new Map<Span, [number, number]>();
-    for (const { item, x: itemX } of placed) {
+    // One decoration piece per span per line, covering every item inside the span. Mixed
+    // directions can put other text in the middle of a span, which then gets more pieces.
+    const extents = new Map<Span, [number, number][]>();
+    placed.forEach(({ item, x: x0 }, i) => {
+      const x1 = x0 + item.width;
       for (const span of item.spans) {
-        const extent = extents.get(span);
-        if (extent) extent[1] = itemX + item.width;
-        else extents.set(span, [itemX, itemX + item.width]);
+        const pieces = extents.get(span);
+        if (!pieces) extents.set(span, [[x0, x1]]);
+        else if (placed[i - 1].item.spans.includes(span)) pieces.at(-1)![1] = x1;
+        else pieces.push([x0, x1]);
       }
-    }
-    for (const [span, [x0, x1]] of extents) {
+    });
+    const pieces = [...extents].flatMap(([span, list]) =>
+      list.map(([x0, x1]) => ({ span, x0, x1 })),
+    );
+    for (const { span, x0, x1 } of pieces) {
       const { decoration: d, style: s } = span;
       if (d.background) {
         backgrounds.push({

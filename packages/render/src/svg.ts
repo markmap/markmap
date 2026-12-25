@@ -3,6 +3,7 @@ import {
   isSafeCSSValue,
   type Primitive,
   type Rect,
+  type TextPrimitive,
   type TextRun,
   type Theme,
 } from '@markmap/core';
@@ -82,6 +83,21 @@ function runToSVG(run: TextRun): string {
   })}>${escapeXml(run.text)}</tspan>`;
 }
 
+function textToSVG({ x, y, runs }: TextPrimitive): string {
+  const text = (items: TextRun[], rtl = false) =>
+    `<text${attrs({
+      transform: `translate(${num(x)} ${num(y)})`,
+      // Right-to-left text ends on the left, where `x` is.
+      direction: rtl ? 'rtl' : undefined,
+      'text-anchor': rtl ? 'end' : undefined,
+      'xml:space': 'preserve',
+    })}>${items.map(runToSVG).join('')}</text>`;
+  // Viewers reorder the text of an element as a whole, so placed runs need one each.
+  return runs.some((run) => run.direction === 'rtl')
+    ? runs.map((run) => text([run], run.direction === 'rtl')).join('')
+    : text(runs);
+}
+
 export interface PrimitivesToSVGOptions {
   /** Emit hit areas for view actions. Off for exports. */
   interactive?: boolean;
@@ -131,7 +147,7 @@ function serialize(primitives: Primitive[], options: PrimitivesToSVGOptions): st
         out += `<path${attrs({ d: p.d, style: paint(p) })}/>`;
         break;
       case 'text':
-        out += `<text${attrs({ transform: `translate(${num(p.x)} ${num(p.y)})`, 'xml:space': 'preserve' })}>${p.runs.map(runToSVG).join('')}</text>`;
+        out += textToSVG(p);
         break;
       case 'image':
         out += `<image${attrs({ x: p.x, y: p.y, width: p.w, height: p.h, href: p.src })}/>`;
@@ -211,5 +227,7 @@ export function toSVGString(result: RenderResult, options: SVGStringOptions = {}
     width: box.width,
     height: box.height,
     viewBox,
+    // Inlined in a right-to-left page, labels would otherwise inherit its direction.
+    direction: 'ltr',
   })}><style>${css}</style>${bg}${primitivesToSVG(result.primitives)}</svg>`;
 }
