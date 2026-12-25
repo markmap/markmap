@@ -2,6 +2,7 @@ import { link, mkdir, mkdtemp, readFile, rm, symlink, writeFile } from 'node:fs/
 import { tmpdir } from 'node:os';
 import { join, sep } from 'node:path';
 import { Readable } from 'node:stream';
+import * as parser from '@markmap/parse';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { localPath } from './inline-images';
 import { main } from './main';
@@ -55,6 +56,30 @@ describe('markmap', () => {
     expect(html).toContain('client without math');
     expect(pageData(html)).toMatchObject({ markdown: '# Title & more\n\n## A', toolbar: true });
     expect(open).toHaveBeenCalledWith(inDir('notes.html'));
+  });
+
+  it('parses a plain document once when replacing an existing page', async () => {
+    await writeFile(inDir('notes.md'), '# Notes\n\n- Item');
+    await writeFile(inDir('notes.html'), 'old page');
+    const parse = vi.spyOn(parser, 'parse');
+    try {
+      expect(await run([inDir('notes.md'), '--no-open'])).toBe(0);
+      expect(parse).toHaveBeenCalledTimes(1);
+    } finally {
+      parse.mockRestore();
+    }
+  });
+
+  it('preserves the math delimiters in the page title', async () => {
+    await run(['-', '-o', '-'], '# Energy $E=mc^2$');
+    expect(out).toContain('<title>Energy $E=mc^2$</title>');
+    expect(out).toContain('client with math');
+  });
+
+  it('preserves dollar signs in image alt text used as the title', async () => {
+    await run(['-', '-o', '-'], '# ![Price $5 or $10](price.png)');
+    expect(out).toContain('<title>Price $5 or $10</title>');
+    expect(out).not.toContain('client with math');
   });
 
   it('prefers the frontmatter title', async () => {
