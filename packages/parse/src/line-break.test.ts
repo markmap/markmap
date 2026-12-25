@@ -28,6 +28,40 @@ describe('remarkLineBreaks', () => {
     expect(label('\\<br>')).toEqual([{ type: 'text', value: '<br>' }]);
   });
 
+  it('leaves no empty text before a line break', () => {
+    expect(label('**a** <br> b')).toEqual([
+      { type: 'strong', children: [{ type: 'text', value: 'a' }] },
+      { type: 'break' },
+      { type: 'text', value: 'b' },
+    ]);
+  });
+
+  it('drops it between blocks', () => {
+    const { root } = parse('# A\n\n<br>\n\n## B\n\n- <br>\n- c\n\n  <br>');
+    const [b] = root.children;
+    expect(root.notes).toEqual([]);
+    expect(b.children.map((node) => [node.content, node.notes])).toEqual([
+      [[], []],
+      [[{ type: 'text', value: 'c' }], []],
+    ]);
+  });
+
+  it('looks past magic comments at the edges of a label', () => {
+    const fold = '<!-- markmap: fold -->';
+    const lines = [{ type: 'text', value: 'a' }];
+    for (const md of [
+      `# a<br>${fold}`,
+      `# a <br> ${fold} <br>`,
+      `# ${fold} <br>a`,
+      `# <br> ${fold} <br> a`,
+    ]) {
+      const { root } = parse(md);
+      expect(root.content).toEqual(lines);
+      expect(root.data.fold).toBe(true);
+    }
+    expect(toPlainText(label(`a ${fold} <br> ${fold} b`))).toBe('a\nb');
+  });
+
   it('works in notes', () => {
     const { root } = parse('# T\n\n| a |\n| - |\n| x<br>y |');
     const table = root.notes[0].block as Table;
