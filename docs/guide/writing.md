@@ -32,9 +32,10 @@ A label can hold:
 | `[text](url)`              | A link                                             |
 | `- [x] done`, `- [ ] open` | A task list checkbox                               |
 | `![alt](url)`              | An image                                           |
+| `one<br>two`               | A line break                                       |
 | `$e^{i\pi}$`               | Math, with [plugin-math](../packages/view.md#math) |
 
-Raw HTML is dropped, with two exceptions: [magic comments](magic-comments.md) and a single `<img>` tag, described below.
+Raw HTML is dropped, with three exceptions: `<br>`, [magic comments](magic-comments.md) and a single `<img>` tag, described below.
 
 ## Notes
 

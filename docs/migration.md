@@ -57,7 +57,7 @@ There are no assets to load from a CDN any more: everything comes with the packa
 
 ## Markdown
 
-- Raw HTML is dropped, except [magic comments](guide/magic-comments.md) and a single [`<img>` tag](guide/writing.md#images).
+- Raw HTML is dropped, except `<br>`, [magic comments](guide/magic-comments.md) and a single [`<img>` tag](guide/writing.md#images).
 - Paragraphs, code blocks and tables are now [notes](guide/writing.md#notes), not nodes.
 - Math uses MathJax instead of KaTeX, and still needs no setup on this site.
 - Autoloader blocks use `<script type="text/markdown">` instead of `text/template`, and there is no `window.markmap.autoLoader`.

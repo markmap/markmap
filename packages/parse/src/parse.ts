@@ -6,6 +6,7 @@ import remarkParse from 'remark-parse';
 import { type PluggableList, unified } from 'unified';
 import { parse as parseYaml } from 'yaml';
 import { remarkHtmlImages } from './html-image';
+import { remarkLineBreaks } from './line-break';
 import { remarkMark } from './mark';
 import { remarkResolveReferences } from './plugins';
 import { toTree } from './to-tree';
@@ -44,6 +45,7 @@ function parseMdast(
     .use(gfm ? [remarkGfm] : [])
     .use(remarkFrontmatter, ['yaml'])
     .use(remarkHtmlImages)
+    .use(remarkLineBreaks)
     .use(remarkMark)
     .use(remarkResolveReferences)
     .use(plugins);
