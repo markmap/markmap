@@ -501,7 +501,7 @@ const textToggles: Gestures = (mm) => {
 /** A backend that only records what the view asks of it. */
 function fakeBackend() {
   const element = document.createElement('div');
-  element.getBoundingClientRect = () => ({ x: 0, y: 0, width: 800, height: 600 }) as DOMRect;
+  element.getBoundingClientRect = () => new DOMRect(0, 0, 800, 600);
   document.body.append(element);
   const calls = { draws: [] as Primitive[][], css: '', transform: '', destroyed: false };
   const backend: ViewBackend = {
@@ -513,6 +513,19 @@ function fakeBackend() {
   };
   return { backend, calls };
 }
+
+/** Identifier, x and y of a finger. */
+type Touched = [number, number, number];
+
+const touchList = (points: Touched[]) =>
+  points.map(([identifier, clientX, clientY]) => ({ identifier, clientX, clientY }));
+
+const touch = (mm: Markmap, type: string, changed: Touched[], all = changed) => {
+  const event = new Event(type, { bubbles: true, cancelable: true });
+  mm.element.dispatchEvent(
+    Object.assign(event, { touches: touchList(all), changedTouches: touchList(changed) }),
+  );
+};
 
 describe('backends', () => {
   const md = '# Root\n\n## A\n\n- a1\n- a2\n  - a2x\n\n## B\n\n- b1';
@@ -633,6 +646,21 @@ describe('backends', () => {
 
       mm.destroy();
       expect(stopB).toHaveBeenCalledTimes(1);
+    });
+
+    it.each([false, true])('drags with one finger, and pinches if zoom is %s', (zoom) => {
+      vi.spyOn(navigator, 'maxTouchPoints', 'get').mockReturnValue(5);
+      const mm = Markmap.create(fakeBackend().backend, parse(md).root, { ...options, zoom });
+      const before = mm.transform;
+      touch(mm, 'touchstart', [[0, 100, 100]]);
+      touch(mm, 'touchmove', [[0, 130, 100]]);
+      expect(mm.transform.x).toBeCloseTo(before.x + 30);
+      expect(mm.transform.k).toBe(before.k);
+
+      const first: Touched = [0, 130, 100];
+      touch(mm, 'touchstart', [[1, 230, 100]], [first, [1, 230, 100]]);
+      touch(mm, 'touchmove', [[1, 180, 100]], [first, [1, 180, 100]]);
+      expect(mm.transform.k < before.k).toBe(zoom);
     });
 
     it('moves the view from code without any gestures', () => {

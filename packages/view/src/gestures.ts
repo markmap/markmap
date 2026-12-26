@@ -23,6 +23,8 @@ export const panZoomGestures: Gestures = (mm) => {
   mm.zoomBehavior.filter((event: Event) => {
     if (event.type === 'wheel') return !!mm.options.zoom;
     if (event.type === 'dblclick') return false;
+    // A second finger would turn the drag into a pinch.
+    if (!mm.options.zoom && (event as TouchEvent).touches?.length > 1) return false;
     const { button = 0, ctrlKey = false } = event as MouseEvent;
     return !!mm.options.pan && !ctrlKey && !button;
   });
