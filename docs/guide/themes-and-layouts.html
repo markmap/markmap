@@ -1,0 +1,256 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><meta name="theme-color" content="#333333"><link rel="manifest" href="/manifest.json" crossorigin="use-credentials"><link rel="icon" type="image/png" href="/favicon.png"><style>
+			/* The editor has no prerendered styles. Keep in sync with --bg in style.css. */
+			html {
+				background: #faf9f6;
+			}
+			html.dark {
+				background: #141416;
+				color-scheme: dark;
+			}
+		</style><title>Themes and layouts - markmap docs</title><meta name="Description" content="The documentation of markmap packages."><script>
+			// Fill in APIs that our dependencies use but older browsers lack, such as the outdated
+			// WebViews in some in-app browsers. Inline, so it runs before any code that needs them.
+
+			// Chrome 93
+			Object.hasOwn =
+				Object.hasOwn ||
+				function (obj, key) {
+					return Object.prototype.hasOwnProperty.call(obj, key);
+				};
+		</script><script>
+			// Before the first paint, so that dark mode does not flash light. Keep in sync with common.ts.
+			(() => {
+				let dark = null;
+				try {
+					dark = JSON.parse(localStorage.getItem('theme.dark'));
+				} catch {
+					// Storage can be blocked.
+				}
+				dark ??= matchMedia('(prefers-color-scheme: dark)').matches;
+				document.documentElement.classList.toggle('dark', dark);
+			})();
+		</script><script type="module" src="/_astro/base.astro_astro_type_script_index_0_lang.D35W6cZk.js"></script><link rel="stylesheet" href="/_astro/base.D0wFFXeA.css"></head><body><script>
+			// Browsers without Array.prototype.at (before Safari 15.4 / Chrome 92) are too old for the app,
+			// which would crash and leave a blank page. Say so instead. Keep in sync with sentry.ts.
+			if (![].at) {
+				document.write(
+					'<p style="margin:0;padding:16px;font:16px/1.5 system-ui,sans-serif">' +
+						'Your browser is out of date and cannot run Markmap. ' +
+						'Please update it, or open this page in another browser.</p>',
+				);
+			}
+		</script><nav class="site-nav"><button class="icon-btn sidebar-toggle" popovertarget="docs-sidebar" aria-label="Docs navigation" title="Docs navigation"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"></path></svg></button><a class="brand" href="/" aria-label="markmap"><img src="/favicon.png" width="20" height="20" alt=""><span class="brand-name">markmap</span></a><a href="/editor">Editor</a><a aria-current="page" href="/docs/introduction">Docs</a><span class="spacer"></span><span class="star"></span><a href="https://github.com/markmap/markmap" target="_blank" rel="noreferrer noopener">GitHub</a><button class="icon-btn theme-toggle" aria-label="Toggle dark mode" title="Toggle dark mode"><svg class="sun" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"></path></svg><svg class="moon" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z"></path></svg></button></nav><script type="module" src="/_astro/header.astro_astro_type_script_index_0_lang.qBBlru_L.js"></script><main class="docs"><aside id="docs-sidebar" popover><ul class="toc"><li class="toc-item"><a href="/docs/introduction">Introduction</a></li><li class="toc-item"><a href="/docs/faq">FAQ</a></li><li class="toc-item"><a href="/docs/related-projects">Related projects</a></li><li class="toc-item"><a href="/docs/migration">Migrating from 0.18</a></li><li class="toc-sep">Guide</li><li class="toc-item"><a href="/docs/guide/writing">Writing maps</a></li><li class="toc-item"><a class="active" href="/docs/guide/themes-and-layouts">Themes and layouts</a></li><li class="toc-item toc-heading" style="padding-left: 8px"><a href="#layouts">Layouts</a></li><li class="toc-item toc-heading" style="padding-left: 16px"><a href="#tree">tree</a></li><li class="toc-item toc-heading" style="padding-left: 16px"><a href="#two-sided">two-sided</a></li><li class="toc-item toc-heading" style="padding-left: 16px"><a href="#org-chart">org-chart</a></li><li class="toc-item toc-heading" style="padding-left: 16px"><a href="#right-to-left">Right to left</a></li><li class="toc-item toc-heading" style="padding-left: 8px"><a href="#themes">Themes</a></li><li class="toc-item toc-heading" style="padding-left: 16px"><a href="#classic">classic</a></li><li class="toc-item toc-heading" style="padding-left: 16px"><a href="#cards">cards</a></li><li class="toc-item toc-heading" style="padding-left: 16px"><a href="#minimal">minimal</a></li><li class="toc-item toc-heading" style="padding-left: 8px"><a href="#colors">Colors</a></li><li class="toc-item toc-heading" style="padding-left: 8px"><a href="#dark-mode">Dark mode</a></li><li class="toc-item toc-heading" style="padding-left: 8px"><a href="#change-colors-with-css">Change colors with CSS</a></li><li class="toc-item"><a href="/docs/guide/options">Options</a></li><li class="toc-item"><a href="/docs/guide/magic-comments">Magic comments</a></li><li class="toc-item"><a href="/docs/guide/use-with-nodejs">Use with Node.js</a></li><li class="toc-sep">Packages</li><li class="toc-item"><a href="/docs/packages/autoloader">@markmap/autoloader</a></li><li class="toc-item"><a href="/docs/packages/element">@markmap/element</a></li><li class="toc-item"><a href="/docs/packages/view">@markmap/view</a></li><li class="toc-item"><a href="/docs/packages/cli">@markmap/cli</a></li><li class="toc-item"><a href="/docs/packages/coc-markmap">coc-markmap</a></li></ul></aside><div class="markdown"><h1>Themes and layouts</h1><p>A <strong>layout</strong> decides where nodes go, and a <strong>theme</strong> decides how they look. Any layout works with any theme. Set both in the frontmatter:</p>
+<pre class="astro-code css-variables" style="background-color:var(--astro-code-background);color:var(--astro-code-foreground); overflow-x: auto;" tabindex="0" data-language="md"><code><span class="line"><span style="color:var(--astro-code-foreground)">---</span></span>
+<span class="line"><span style="color:var(--astro-code-foreground)">markmap:</span></span>
+<span class="line"><span style="color:var(--astro-code-foreground)">  layout: two-sided</span></span>
+<span class="line"><span style="color:var(--astro-code-foreground)">  theme: cards</span></span>
+<span class="line"><span style="color:var(--astro-code-foreground)">---</span></span></code></pre>
+<h2 id="layouts">Layouts</h2>
+<h3 id="tree">tree</h3>
+<p>The default. Children grow to the right of their parent.</p>
+<figure class="demo">
+<pre class="astro-code css-variables" style="background-color:var(--astro-code-background);color:var(--astro-code-foreground); overflow-x: auto;" tabindex="0" data-language="markdown"><code><span class="line"><span style="color:var(--astro-code-foreground);font-weight:bold"># Project</span></span>
+<span class="line"><span style="color:var(--astro-code-foreground);font-weight:bold">## Plan</span></span>
+<span class="line"><span style="color:var(--astro-code-foreground)">- Goals</span></span>
+<span class="line"><span style="color:var(--astro-code-foreground)">- Budget</span></span>
+<span class="line"><span style="color:var(--astro-code-foreground);font-weight:bold">## Build</span></span>
+<span class="line"><span style="color:var(--astro-code-foreground)">- Design</span></span>
+<span class="line"><span style="color:var(--astro-code-foreground)">- Code</span></span></code></pre>
+<markmap-view layout="tree"><script type="text/markdown"># Project
+## Plan
+- Goals
+- Budget
+## Build
+- Design
+- Code</script></markmap-view></figure>
+<h3 id="two-sided">two-sided</h3>
+<p>The root's first branches go right and the rest go left, split so both sides are about the same size. Folding never moves a branch across.</p>
+<figure class="demo">
+<pre class="astro-code css-variables" style="background-color:var(--astro-code-background);color:var(--astro-code-foreground); overflow-x: auto;" tabindex="0" data-language="markdown"><code><span class="line"><span style="color:var(--astro-code-foreground);font-weight:bold"># Project</span></span>
+<span class="line"><span style="color:var(--astro-code-foreground);font-weight:bold">## Plan</span></span>
+<span class="line"><span style="color:var(--astro-code-foreground)">- Goals</span></span>
+<span class="line"><span style="color:var(--astro-code-foreground)">- Budget</span></span>
+<span class="line"><span style="color:var(--astro-code-foreground);font-weight:bold">## Build</span></span>
+<span class="line"><span style="color:var(--astro-code-foreground)">- Design</span></span>
+<span class="line"><span style="color:var(--astro-code-foreground)">- Code</span></span>
+<span class="line"><span style="color:var(--astro-code-foreground);font-weight:bold">## Launch</span></span>
+<span class="line"><span style="color:var(--astro-code-foreground)">- Docs</span></span>
+<span class="line"><span style="color:var(--astro-code-foreground);font-weight:bold">## Review</span></span>
+<span class="line"><span style="color:var(--astro-code-foreground)">- Metrics</span></span></code></pre>
+<markmap-view layout="two-sided"><script type="text/markdown"># Project
+## Plan
+- Goals
+- Budget
+## Build
+- Design
+- Code
+## Launch
+- Docs
+## Review
+- Metrics</script></markmap-view></figure>
+<h3 id="org-chart">org-chart</h3>
+<p>Top-down, for hierarchies. <code>levelGap</code> is the gap between levels.</p>
+<figure class="demo">
+<pre class="astro-code css-variables" style="background-color:var(--astro-code-background);color:var(--astro-code-foreground); overflow-x: auto;" tabindex="0" data-language="markdown"><code><span class="line"><span style="color:var(--astro-code-foreground);font-weight:bold"># Project</span></span>
+<span class="line"><span style="color:var(--astro-code-foreground);font-weight:bold">## Plan</span></span>
+<span class="line"><span style="color:var(--astro-code-foreground)">- Goals</span></span>
+<span class="line"><span style="color:var(--astro-code-foreground)">- Budget</span></span>
+<span class="line"><span style="color:var(--astro-code-foreground);font-weight:bold">## Build</span></span>
+<span class="line"><span style="color:var(--astro-code-foreground)">- Design</span></span>
+<span class="line"><span style="color:var(--astro-code-foreground)">- Code</span></span></code></pre>
+<markmap-view layout="org-chart"><script type="text/markdown"># Project
+## Plan
+- Goals
+- Budget
+## Build
+- Design
+- Code</script></markmap-view></figure>
+<h3 id="right-to-left">Right to left</h3>
+<p><code>direction: rtl</code> mirrors any layout and lays labels and notes out from right to left. Inline code stays left to right.</p>
+<pre class="astro-code css-variables" style="background-color:var(--astro-code-background);color:var(--astro-code-foreground); overflow-x: auto;" tabindex="0" data-language="md"><code><span class="line"><span style="color:var(--astro-code-foreground)">---</span></span>
+<span class="line"><span style="color:var(--astro-code-foreground)">markmap:</span></span>
+<span class="line"><span style="color:var(--astro-code-foreground)">  direction: rtl</span></span>
+<span class="line"><span style="color:var(--astro-code-foreground)">---</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:var(--astro-code-foreground);font-weight:bold"># مشروع</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:var(--astro-code-foreground);font-weight:bold">## التخطيط</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:var(--astro-code-foreground)">- الأهداف</span></span>
+<span class="line"><span style="color:var(--astro-code-foreground)">- الميزانية</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:var(--astro-code-foreground);font-weight:bold">## التنفيذ</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:var(--astro-code-foreground)">- التصميم</span></span></code></pre>
+<h2 id="themes">Themes</h2>
+<h3 id="classic">classic</h3>
+<p>Underlined labels, curved edges and fold circles. Takes <code>color</code> and <code>colorDepth</code>.</p>
+<figure class="demo">
+<pre class="astro-code css-variables" style="background-color:var(--astro-code-background);color:var(--astro-code-foreground); overflow-x: auto;" tabindex="0" data-language="markdown"><code><span class="line"><span style="color:var(--astro-code-foreground);font-weight:bold"># Project</span></span>
+<span class="line"><span style="color:var(--astro-code-foreground);font-weight:bold">## Plan</span></span>
+<span class="line"><span style="color:var(--astro-code-foreground)">- Goals</span></span>
+<span class="line"><span style="color:var(--astro-code-foreground);font-weight:bold">## Build</span></span>
+<span class="line"><span style="color:var(--astro-code-foreground)">- Code</span></span></code></pre>
+<markmap-view theme="classic"><script type="text/markdown"># Project
+## Plan
+- Goals
+## Build
+- Code</script></markmap-view></figure>
+<h3 id="cards">cards</h3>
+<p>Rounded cards with a scale-in animation. Takes <code>color</code> and <code>colorDepth</code>.</p>
+<figure class="demo">
+<pre class="astro-code css-variables" style="background-color:var(--astro-code-background);color:var(--astro-code-foreground); overflow-x: auto;" tabindex="0" data-language="markdown"><code><span class="line"><span style="color:var(--astro-code-foreground);font-weight:bold"># Project</span></span>
+<span class="line"><span style="color:var(--astro-code-foreground);font-weight:bold">## Plan</span></span>
+<span class="line"><span style="color:var(--astro-code-foreground)">- Goals</span></span>
+<span class="line"><span style="color:var(--astro-code-foreground);font-weight:bold">## Build</span></span>
+<span class="line"><span style="color:var(--astro-code-foreground)">- Code</span></span></code></pre>
+<markmap-view theme="cards"><script type="text/markdown"># Project
+## Plan
+- Goals
+## Build
+- Code</script></markmap-view></figure>
+<h3 id="minimal">minimal</h3>
+<p>Plain text, thin gray edges and fold dots.</p>
+<figure class="demo">
+<pre class="astro-code css-variables" style="background-color:var(--astro-code-background);color:var(--astro-code-foreground); overflow-x: auto;" tabindex="0" data-language="markdown"><code><span class="line"><span style="color:var(--astro-code-foreground);font-weight:bold"># Project</span></span>
+<span class="line"><span style="color:var(--astro-code-foreground);font-weight:bold">## Plan</span></span>
+<span class="line"><span style="color:var(--astro-code-foreground)">- Goals</span></span>
+<span class="line"><span style="color:var(--astro-code-foreground);font-weight:bold">## Build</span></span>
+<span class="line"><span style="color:var(--astro-code-foreground)">- Code</span></span></code></pre>
+<markmap-view theme="minimal"><script type="text/markdown"># Project
+## Plan
+- Goals
+## Build
+- Code</script></markmap-view></figure>
+<h2 id="colors">Colors</h2>
+<p><code>color</code> sets the branch colors, and one color paints every branch the same. <code>colorDepth</code> makes nodes below a level take their ancestor's color, where the root is level 1.</p>
+<figure class="demo">
+<pre class="astro-code css-variables" style="background-color:var(--astro-code-background);color:var(--astro-code-foreground); overflow-x: auto;" tabindex="0" data-language="markdown"><code><span class="line"><span style="color:var(--astro-code-foreground)">---</span></span>
+<span class="line"><span style="color:var(--astro-code-foreground)">markmap:</span></span>
+<span class="line"><span style="color:var(--astro-code-foreground)">  color: ['#2980b9', '#c0392b']</span></span>
+<span class="line"><span style="color:var(--astro-code-foreground)">  colorDepth: 2</span></span>
+<span class="line"><span style="color:var(--astro-code-foreground)">---</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:var(--astro-code-foreground);font-weight:bold"># Project</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:var(--astro-code-foreground);font-weight:bold">## Plan</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:var(--astro-code-foreground)">- Goals</span></span>
+<span class="line"><span style="color:var(--astro-code-foreground)">  - This year</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:var(--astro-code-foreground);font-weight:bold">## Build</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:var(--astro-code-foreground)">- Code</span></span>
+<span class="line"><span style="color:var(--astro-code-foreground)">  - Tests</span></span></code></pre>
+<markmap-view ><script type="text/markdown">---
+markmap:
+  color: ['#2980b9', '#c0392b']
+  colorDepth: 2
+---
+
+# Project
+
+## Plan
+
+- Goals
+  - This year
+
+## Build
+
+- Code
+  - Tests</script></markmap-view></figure>
+<h2 id="dark-mode">Dark mode</h2>
+<p>Each theme has a dark set of colors. <code>colorScheme</code> picks <code>light</code>, <code>dark</code>, or <code>auto</code>, which follows the reader's system. The default is <code>light</code>, so a map never turns dark on a light page by surprise. On this website, a map follows the site unless its document says otherwise.</p>
+<h2 id="change-colors-with-css">Change colors with CSS</h2>
+<p>Colors are CSS variables, so a page can override them on the map's element. Exported SVG keeps them too.</p>
+<pre class="astro-code css-variables" style="background-color:var(--astro-code-background);color:var(--astro-code-foreground); overflow-x: auto;" tabindex="0" data-language="css"><code><span class="line"><span style="color:var(--astro-code-token-string-expression)">markmap-view</span><span style="color:var(--astro-code-foreground)"> {</span></span>
+<span class="line"><span style="color:var(--astro-code-foreground)">  --mm-link</span><span style="color:var(--astro-code-token-keyword)">:</span><span style="color:var(--astro-code-token-constant)"> rebeccapurple</span><span style="color:var(--astro-code-foreground)">;</span></span>
+<span class="line"><span style="color:var(--astro-code-foreground)">  --mm-bg</span><span style="color:var(--astro-code-token-keyword)">:</span><span style="color:var(--astro-code-token-constant)"> #fffdf5</span><span style="color:var(--astro-code-foreground)">;</span></span>
+<span class="line"><span style="color:var(--astro-code-foreground)">}</span></span></code></pre>
+<table>
+<thead>
+<tr>
+<th>Token</th>
+<th>Used for</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>--mm-text</code>, <code>--mm-bg</code></td>
+<td>Text, background</td>
+</tr>
+<tr>
+<td><code>--mm-branch-0</code> and up</td>
+<td>Branch colors</td>
+</tr>
+<tr>
+<td><code>--mm-link</code></td>
+<td>Links</td>
+</tr>
+<tr>
+<td><code>--mm-code-bg</code>, <code>--mm-code-text</code></td>
+<td>Inline code</td>
+</tr>
+<tr>
+<td><code>--mm-mark-bg</code></td>
+<td>Highlights</td>
+</tr>
+<tr>
+<td><code>--mm-checkbox</code>, <code>--mm-note-dot</code></td>
+<td>Checkboxes, note dots</td>
+</tr>
+<tr>
+<td><code>--mm-toggle-bg</code></td>
+<td>Fold circles (classic)</td>
+</tr>
+<tr>
+<td><code>--mm-card-bg</code></td>
+<td>Cards (cards)</td>
+</tr>
+<tr>
+<td><code>--mm-syntax-keyword</code>, <code>--mm-syntax-string</code>, <code>--mm-syntax-comment</code>, <code>--mm-syntax-number</code>, <code>--mm-syntax-title</code>, <code>--mm-syntax-attr</code></td>
+<td>Code in popovers</td>
+</tr>
+</tbody>
+</table>
+<footer>Designed with &hearts; by <a href="https://github.com/gera2ld" target="_blank" rel="noreferrer noopener">gera2ld</a></footer></div></main></body></html><script type="module" src="/_astro/_...id_.astro_astro_type_script_index_0_lang.BDwhOW80.js"></script>

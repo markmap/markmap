@@ -1,0 +1,42 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><meta name="theme-color" content="#333333"><link rel="manifest" href="/manifest.json" crossorigin="use-credentials"><link rel="icon" type="image/png" href="/favicon.png"><style>
+			/* The editor has no prerendered styles. Keep in sync with --bg in style.css. */
+			html {
+				background: #faf9f6;
+			}
+			html.dark {
+				background: #141416;
+				color-scheme: dark;
+			}
+		</style><title>Support for Markmap for Confluence</title><meta name="Description" content="How to get help with the Markmap app for Confluence, and how quickly we respond."><script>
+			// Fill in APIs that our dependencies use but older browsers lack, such as the outdated
+			// WebViews in some in-app browsers. Inline, so it runs before any code that needs them.
+
+			// Chrome 93
+			Object.hasOwn =
+				Object.hasOwn ||
+				function (obj, key) {
+					return Object.prototype.hasOwnProperty.call(obj, key);
+				};
+		</script><script>
+			// Before the first paint, so that dark mode does not flash light. Keep in sync with common.ts.
+			(() => {
+				let dark = null;
+				try {
+					dark = JSON.parse(localStorage.getItem('theme.dark'));
+				} catch {
+					// Storage can be blocked.
+				}
+				dark ??= matchMedia('(prefers-color-scheme: dark)').matches;
+				document.documentElement.classList.toggle('dark', dark);
+			})();
+		</script><script type="module" src="/_astro/base.astro_astro_type_script_index_0_lang.D35W6cZk.js"></script><link rel="stylesheet" href="/_astro/base.D0wFFXeA.css"></head><body><script>
+			// Browsers without Array.prototype.at (before Safari 15.4 / Chrome 92) are too old for the app,
+			// which would crash and leave a blank page. Say so instead. Keep in sync with sentry.ts.
+			if (![].at) {
+				document.write(
+					'<p style="margin:0;padding:16px;font:16px/1.5 system-ui,sans-serif">' +
+						'Your browser is out of date and cannot run Markmap. ' +
+						'Please update it, or open this page in another browser.</p>',
+				);
+			}
+		</script><nav class="site-nav"><a class="brand" href="/" aria-label="markmap"><img src="/favicon.png" width="20" height="20" alt=""><span class="brand-name">markmap</span></a><a href="/editor">Editor</a><a href="/docs/introduction">Docs</a><span class="spacer"></span><span class="star"></span><a href="https://github.com/markmap/markmap" target="_blank" rel="noreferrer noopener">GitHub</a><button class="icon-btn theme-toggle" aria-label="Toggle dark mode" title="Toggle dark mode"><svg class="sun" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"></path></svg><svg class="moon" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z"></path></svg></button></nav><script type="module" src="/_astro/header.astro_astro_type_script_index_0_lang.qBBlru_L.js"></script><main class="markdown mx-auto"><h1>Support for Markmap for Confluence</h1><p>Last updated December 3, 2026.</p><p>This page describes the support included with a subscription to Markmap for Confluence (the app).</p><h2>How to get help</h2><ul><li>Email <a href="mailto:support@markmap.dev">support@markmap.dev</a>. Include your Confluence site address and, if you can, the steps to reproduce the problem and a screenshot.</li><li>You can also report bugs and request features on <a href="https://github.com/markmap/markmap/issues" rel="noreferrer">GitHub</a>. Issues there are public, so do not include confidential information.</li></ul><h2>Hours</h2><p>Monday to Friday, 10:00–18:00 Japan time (UTC+9), excluding Japanese public holidays.</p><h2>Response times</h2><p>These are targets for a first reply, counted in business days within the hours above.</p><table><thead><tr><th>Priority</th><th>Examples</th><th>First reply</th></tr></thead><tbody><tr><td>Critical</td><td>A security issue, or the app does not work for anyone on your site</td><td>1 business day</td></tr><tr><td>Normal</td><td>A feature does not work as described</td><td>2 business days</td></tr><tr><td>Low</td><td>Questions and feature requests</td><td>5 business days</td></tr></tbody></table><p>Security vulnerabilities are fixed within the timelines of Atlassian's <a href="https://developer.atlassian.com/platform/marketplace/security-bugfix-policy/" rel="noreferrer">security bug fix policy</a>. Other fixes ship in the next release, and we will tell you when to expect it.</p><h2>What is covered</h2><ul><li>Help with installing, configuring and using the app</li><li>Bug fixes</li><li>Compatibility with the current version of Confluence Cloud</li></ul><p>Support does not cover Confluence itself or its administration, which Atlassian supports, or custom development.</p><h2>Related</h2><ul><li><a href="/privacy/confluence">Privacy policy</a></li><li><a href="/security/confluence">Security</a></li></ul></main></body></html>

@@ -1,0 +1,1 @@
+export{s as toPNG}from"./dist.2-XOg77o.js";

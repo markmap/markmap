@@ -1,0 +1,126 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><meta name="theme-color" content="#333333"><link rel="manifest" href="/manifest.json" crossorigin="use-credentials"><link rel="icon" type="image/png" href="/favicon.png"><style>
+			/* The editor has no prerendered styles. Keep in sync with --bg in style.css. */
+			html {
+				background: #faf9f6;
+			}
+			html.dark {
+				background: #141416;
+				color-scheme: dark;
+			}
+		</style><title>markmap - Markdown as mind maps</title><meta name="Description" content="Turn Markdown into interactive mind maps. Edit in the browser, choose a layout and theme, then share a link or export SVG and PNG."><script>
+			// Fill in APIs that our dependencies use but older browsers lack, such as the outdated
+			// WebViews in some in-app browsers. Inline, so it runs before any code that needs them.
+
+			// Chrome 93
+			Object.hasOwn =
+				Object.hasOwn ||
+				function (obj, key) {
+					return Object.prototype.hasOwnProperty.call(obj, key);
+				};
+		</script><script>
+			// Before the first paint, so that dark mode does not flash light. Keep in sync with common.ts.
+			(() => {
+				let dark = null;
+				try {
+					dark = JSON.parse(localStorage.getItem('theme.dark'));
+				} catch {
+					// Storage can be blocked.
+				}
+				dark ??= matchMedia('(prefers-color-scheme: dark)').matches;
+				document.documentElement.classList.toggle('dark', dark);
+			})();
+		</script><script type="module" src="/_astro/base.astro_astro_type_script_index_0_lang.D35W6cZk.js"></script><link rel="stylesheet" href="/_astro/base.D0wFFXeA.css"></head><body><script>
+			// Browsers without Array.prototype.at (before Safari 15.4 / Chrome 92) are too old for the app,
+			// which would crash and leave a blank page. Say so instead. Keep in sync with sentry.ts.
+			if (![].at) {
+				document.write(
+					'<p style="margin:0;padding:16px;font:16px/1.5 system-ui,sans-serif">' +
+						'Your browser is out of date and cannot run Markmap. ' +
+						'Please update it, or open this page in another browser.</p>',
+				);
+			}
+		</script><nav class="site-nav"><a class="brand" href="/" aria-label="markmap"><img src="/favicon.png" width="20" height="20" alt=""><span class="brand-name">markmap</span></a><a href="/editor">Editor</a><a href="/docs/introduction">Docs</a><span class="spacer"></span><span class="star"></span><a href="https://github.com/markmap/markmap" target="_blank" rel="noreferrer noopener">GitHub</a><button class="icon-btn theme-toggle" aria-label="Toggle dark mode" title="Toggle dark mode"><svg class="sun" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"></path></svg><svg class="moon" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z"></path></svg></button></nav><script type="module" src="/_astro/header.astro_astro_type_script_index_0_lang.qBBlru_L.js"></script><main class="home"><section class="hero"><h1>Markdown in.<br><em>Mind map out.</em></h1><p class="lead">Write an outline the way you already do. Markmap turns it into an interactive map you can fold, zoom, share and export.</p><div class="actions"><a class="btn primary" href="/editor" data-ga-label="heroEditor">Open the editor</a><a class="btn" href="/docs/introduction">Read the docs</a><a class="btn" href="https://marketplace.visualstudio.com/items?itemName=gera2ld.markmap-vscode" target="_blank" rel="noreferrer noopener" data-ga-label="markmapVSCodeFromIndex">Get it for VS Code</a></div></section><section class="hero-demo" aria-label="Live example"><label class="hero-source"><span class="pane-label">Try it: edit the Markdown</span><textarea spellcheck="false"># Plan a trip
+
+## Before
+
+- Book **flights**
+- Pack
+  - Passport
+  - `charger`
+
+## During
+
+- See the sights
+- ==Eat well==
+
+## After
+
+- Share the photos
+</textarea></label><markmap-view class="hero-map" aria-label="Mind map" role="group" toolbar="true"></markmap-view></section><section><div class="section-head"><div><h2>One outline, any shape</h2><p>Every layout works with every theme, in light and dark.</p></div><div class="segmented" role="radiogroup" aria-label="Theme"><button type="button" role="radio" aria-checked="true" value="classic">Classic</button><button type="button" role="radio" aria-checked="false" value="cards">Cards</button><button type="button" role="radio" aria-checked="false" value="minimal">Minimal</button></div></div><div class="gallery"><figure><markmap-view layout="tree" theme="classic" aria-label="Tree layout" role="group"><script type="text/markdown"># Product
+
+## Discover
+
+- Interviews
+- Surveys
+
+## Build
+
+- Design
+- Code
+
+## Launch
+
+- Docs
+- Announce
+</script></markmap-view><figcaption><strong>Tree.</strong> The classic mind map, growing to the right.</figcaption></figure><figure><markmap-view layout="two-sided" theme="classic" aria-label="Two-sided layout" role="group"><script type="text/markdown"># Product
+
+## Discover
+
+- Interviews
+- Surveys
+
+## Build
+
+- Design
+- Code
+
+## Launch
+
+- Docs
+- Announce
+</script></markmap-view><figcaption><strong>Two-sided.</strong> Branches on both sides of the root.</figcaption></figure><figure><markmap-view layout="org-chart" theme="classic" aria-label="Org chart layout" role="group"><script type="text/markdown"># Product
+
+## Discover
+
+- Interviews
+- Surveys
+
+## Build
+
+- Design
+- Code
+
+## Launch
+
+- Docs
+- Announce
+</script></markmap-view><figcaption><strong>Org chart.</strong> Top-down, for hierarchies and plans.</figcaption></figure></div></section><section><h2>Built for real documents</h2><div class="features"><div><h3>Rich labels</h3><p>Bold, links, code, highlights, task lists, images and math, all drawn on the map.</p></div><div><h3>Notes</h3><p>Paragraphs, tables and code stay with their branch and open in a popover.</p></div><div><h3>Export anywhere</h3><p>Clean SVG and PNG that open in any viewer, plus one offline HTML file.</p></div><div><h3>Very large maps</h3><p>Switch to the canvas renderer to keep thousands of nodes smooth.</p></div><div><h3>Links that carry it all</h3><p>A share link holds the document and the view, so nothing is stored on a server.</p></div><div><h3>Options in the document</h3><p>Frontmatter sets the layout and theme, and a comment folds a branch.</p></div></div></section><section><h2>Use it where you work</h2><div class="uses"><div><h3>On a web page</h3><p>One script turns each block into a map as it scrolls into view.</p><pre class="astro-code css-variables" style="background-color:var(--astro-code-background);color:var(--astro-code-foreground); overflow-x: auto;" tabindex="0" data-language="html"><code><span class="line"><span style="color:var(--astro-code-foreground)">&#x3C;</span><span style="color:var(--astro-code-token-string-expression)">script</span><span style="color:var(--astro-code-token-function)"> type</span><span style="color:var(--astro-code-token-keyword)">=</span><span style="color:var(--astro-code-token-string-expression)">"module"</span></span>
+<span class="line"><span style="color:var(--astro-code-token-function)">  src</span><span style="color:var(--astro-code-token-keyword)">=</span><span style="color:var(--astro-code-token-string-expression)">"https://cdn.jsdelivr.net/npm/@markmap/autoloader@1/+esm"</span><span style="color:var(--astro-code-foreground)">></span></span>
+<span class="line"><span style="color:var(--astro-code-foreground)">&#x3C;/</span><span style="color:var(--astro-code-token-string-expression)">script</span><span style="color:var(--astro-code-foreground)">></span></span>
+<span class="line"></span>
+<span class="line"><span style="color:var(--astro-code-foreground)">&#x3C;</span><span style="color:var(--astro-code-token-string-expression)">div</span><span style="color:var(--astro-code-token-function)"> class</span><span style="color:var(--astro-code-token-keyword)">=</span><span style="color:var(--astro-code-token-string-expression)">"markmap"</span><span style="color:var(--astro-code-token-function)"> data-theme</span><span style="color:var(--astro-code-token-keyword)">=</span><span style="color:var(--astro-code-token-string-expression)">"cards"</span><span style="color:var(--astro-code-foreground)">></span></span>
+<span class="line"><span style="color:var(--astro-code-foreground)">  &#x3C;</span><span style="color:var(--astro-code-token-string-expression)">script</span><span style="color:var(--astro-code-token-function)"> type</span><span style="color:var(--astro-code-token-keyword)">=</span><span style="color:var(--astro-code-token-string-expression)">"text/markdown"</span><span style="color:var(--astro-code-foreground)">></span></span>
+<span class="line"><span style="color:var(--astro-code-foreground)">    # Trip</span></span>
+<span class="line"><span style="color:var(--astro-code-foreground)">    ## Before</span></span>
+<span class="line"><span style="color:var(--astro-code-foreground)">    ## During</span></span>
+<span class="line"><span style="color:var(--astro-code-foreground)">  &#x3C;/</span><span style="color:var(--astro-code-token-string-expression)">script</span><span style="color:var(--astro-code-foreground)">></span></span>
+<span class="line"><span style="color:var(--astro-code-foreground)">&#x3C;/</span><span style="color:var(--astro-code-token-string-expression)">div</span><span style="color:var(--astro-code-foreground)">></span></span></code></pre><a href="/docs/packages/autoloader">Autoloader</a></div><div><h3>In an app</h3><p>A web component that works with any framework.</p><pre class="astro-code css-variables" style="background-color:var(--astro-code-background);color:var(--astro-code-foreground); overflow-x: auto;" tabindex="0" data-language="js"><code><span class="line"><span style="color:var(--astro-code-token-keyword)">import</span><span style="color:var(--astro-code-token-string-expression)"> '@markmap/element'</span><span style="color:var(--astro-code-foreground)">;</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:var(--astro-code-foreground)">&#x3C;</span><span style="color:var(--astro-code-token-constant)">markmap-view</span></span>
+<span class="line"><span style="color:var(--astro-code-token-function)">  src</span><span style="color:var(--astro-code-token-keyword)">=</span><span style="color:var(--astro-code-token-string-expression)">"./notes.md"</span></span>
+<span class="line"><span style="color:var(--astro-code-token-function)">  theme</span><span style="color:var(--astro-code-token-keyword)">=</span><span style="color:var(--astro-code-token-string-expression)">"cards"</span></span>
+<span class="line"><span style="color:var(--astro-code-token-function)">  layout</span><span style="color:var(--astro-code-token-keyword)">=</span><span style="color:var(--astro-code-token-string-expression)">"two-sided"</span></span>
+<span class="line"><span style="color:var(--astro-code-token-function)">  toolbar</span></span>
+<span class="line"><span style="color:var(--astro-code-foreground)">>&#x3C;/</span><span style="color:var(--astro-code-token-constant)">markmap-view</span><span style="color:var(--astro-code-foreground)">></span></span></code></pre><a href="/docs/packages/element">Web component</a></div><div><h3>From the command line</h3><p>One offline HTML file, or an image for scripts and CI.</p><pre class="astro-code css-variables" style="background-color:var(--astro-code-background);color:var(--astro-code-foreground); overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="color:var(--astro-code-token-function)">markmap</span><span style="color:var(--astro-code-token-string)"> notes.md</span></span>
+<span class="line"><span style="color:var(--astro-code-token-function)">markmap</span><span style="color:var(--astro-code-token-string)"> notes.md</span><span style="color:var(--astro-code-token-string)"> --svg</span></span>
+<span class="line"><span style="color:var(--astro-code-token-function)">markmap</span><span style="color:var(--astro-code-token-string)"> notes.md</span><span style="color:var(--astro-code-token-string)"> --png</span></span></code></pre><a href="/docs/packages/cli">Command line</a></div></div></section></main><footer>Designed with &hearts; by <a href="https://github.com/gera2ld" target="_blank" rel="noreferrer noopener">gera2ld</a></footer></body></html><script type="module" src="/_astro/index.astro_astro_type_script_index_0_lang.CtXDLHtT.js"></script>

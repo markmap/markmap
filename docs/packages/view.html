@@ -1,0 +1,209 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><meta name="theme-color" content="#333333"><link rel="manifest" href="/manifest.json" crossorigin="use-credentials"><link rel="icon" type="image/png" href="/favicon.png"><style>
+			/* The editor has no prerendered styles. Keep in sync with --bg in style.css. */
+			html {
+				background: #faf9f6;
+			}
+			html.dark {
+				background: #141416;
+				color-scheme: dark;
+			}
+		</style><title>@markmap/view - markmap docs</title><meta name="Description" content="The documentation of markmap packages."><script>
+			// Fill in APIs that our dependencies use but older browsers lack, such as the outdated
+			// WebViews in some in-app browsers. Inline, so it runs before any code that needs them.
+
+			// Chrome 93
+			Object.hasOwn =
+				Object.hasOwn ||
+				function (obj, key) {
+					return Object.prototype.hasOwnProperty.call(obj, key);
+				};
+		</script><script>
+			// Before the first paint, so that dark mode does not flash light. Keep in sync with common.ts.
+			(() => {
+				let dark = null;
+				try {
+					dark = JSON.parse(localStorage.getItem('theme.dark'));
+				} catch {
+					// Storage can be blocked.
+				}
+				dark ??= matchMedia('(prefers-color-scheme: dark)').matches;
+				document.documentElement.classList.toggle('dark', dark);
+			})();
+		</script><script type="module" src="/_astro/base.astro_astro_type_script_index_0_lang.D35W6cZk.js"></script><link rel="stylesheet" href="/_astro/base.D0wFFXeA.css"></head><body><script>
+			// Browsers without Array.prototype.at (before Safari 15.4 / Chrome 92) are too old for the app,
+			// which would crash and leave a blank page. Say so instead. Keep in sync with sentry.ts.
+			if (![].at) {
+				document.write(
+					'<p style="margin:0;padding:16px;font:16px/1.5 system-ui,sans-serif">' +
+						'Your browser is out of date and cannot run Markmap. ' +
+						'Please update it, or open this page in another browser.</p>',
+				);
+			}
+		</script><nav class="site-nav"><button class="icon-btn sidebar-toggle" popovertarget="docs-sidebar" aria-label="Docs navigation" title="Docs navigation"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"></path></svg></button><a class="brand" href="/" aria-label="markmap"><img src="/favicon.png" width="20" height="20" alt=""><span class="brand-name">markmap</span></a><a href="/editor">Editor</a><a aria-current="page" href="/docs/introduction">Docs</a><span class="spacer"></span><span class="star"></span><a href="https://github.com/markmap/markmap" target="_blank" rel="noreferrer noopener">GitHub</a><button class="icon-btn theme-toggle" aria-label="Toggle dark mode" title="Toggle dark mode"><svg class="sun" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"></path></svg><svg class="moon" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z"></path></svg></button></nav><script type="module" src="/_astro/header.astro_astro_type_script_index_0_lang.qBBlru_L.js"></script><main class="docs"><aside id="docs-sidebar" popover><ul class="toc"><li class="toc-item"><a href="/docs/introduction">Introduction</a></li><li class="toc-item"><a href="/docs/faq">FAQ</a></li><li class="toc-item"><a href="/docs/related-projects">Related projects</a></li><li class="toc-item"><a href="/docs/migration">Migrating from 0.18</a></li><li class="toc-sep">Guide</li><li class="toc-item"><a href="/docs/guide/writing">Writing maps</a></li><li class="toc-item"><a href="/docs/guide/themes-and-layouts">Themes and layouts</a></li><li class="toc-item"><a href="/docs/guide/options">Options</a></li><li class="toc-item"><a href="/docs/guide/magic-comments">Magic comments</a></li><li class="toc-item"><a href="/docs/guide/use-with-nodejs">Use with Node.js</a></li><li class="toc-sep">Packages</li><li class="toc-item"><a href="/docs/packages/autoloader">@markmap/autoloader</a></li><li class="toc-item"><a href="/docs/packages/element">@markmap/element</a></li><li class="toc-item"><a class="active" href="/docs/packages/view">@markmap/view</a></li><li class="toc-item toc-heading" style="padding-left: 8px"><a href="#installation">Installation</a></li><li class="toc-item toc-heading" style="padding-left: 8px"><a href="#usage">Usage</a></li><li class="toc-item toc-heading" style="padding-left: 8px"><a href="#options">Options</a></li><li class="toc-item toc-heading" style="padding-left: 8px"><a href="#methods">Methods</a></li><li class="toc-item toc-heading" style="padding-left: 8px"><a href="#gestures">Gestures</a></li><li class="toc-item toc-heading" style="padding-left: 8px"><a href="#render-result">Render result</a></li><li class="toc-item toc-heading" style="padding-left: 8px"><a href="#export">Export</a></li><li class="toc-item toc-heading" style="padding-left: 8px"><a href="#math">Math</a></li><li class="toc-item toc-heading" style="padding-left: 8px"><a href="#toolbar">Toolbar</a></li><li class="toc-item toc-heading" style="padding-left: 8px"><a href="#canvas">Canvas</a></li><li class="toc-item"><a href="/docs/packages/cli">@markmap/cli</a></li><li class="toc-item"><a href="/docs/packages/coc-markmap">coc-markmap</a></li></ul></aside><div class="markdown"><h1>@markmap/view</h1><p>The interactive map: zoom, pan, fold, animation and note popovers. For most apps, <a href="element">@markmap/element</a> is simpler and uses this underneath.</p>
+<h2 id="installation">Installation</h2>
+<pre class="astro-code css-variables" style="background-color:var(--astro-code-background);color:var(--astro-code-foreground); overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="color:var(--astro-code-token-function)">npm</span><span style="color:var(--astro-code-token-string)"> install</span><span style="color:var(--astro-code-token-string)"> @markmap/parse</span><span style="color:var(--astro-code-token-string)"> @markmap/view</span></span></code></pre>
+<h2 id="usage">Usage</h2>
+<pre class="astro-code css-variables" style="background-color:var(--astro-code-background);color:var(--astro-code-foreground); overflow-x: auto;" tabindex="0" data-language="html"><code><span class="line"><span style="color:var(--astro-code-foreground)">&lt;</span><span style="color:var(--astro-code-token-string-expression)">svg</span><span style="color:var(--astro-code-token-function)"> id</span><span style="color:var(--astro-code-token-keyword)">=</span><span style="color:var(--astro-code-token-string-expression)">"map"</span><span style="color:var(--astro-code-token-function)"> style</span><span style="color:var(--astro-code-token-keyword)">=</span><span style="color:var(--astro-code-token-string-expression)">"width: 800px; height: 600px"</span><span style="color:var(--astro-code-foreground)">&gt;&lt;/</span><span style="color:var(--astro-code-token-string-expression)">svg</span><span style="color:var(--astro-code-foreground)">&gt;</span></span></code></pre>
+<pre class="astro-code css-variables" style="background-color:var(--astro-code-background);color:var(--astro-code-foreground); overflow-x: auto;" tabindex="0" data-language="js"><code><span class="line"><span style="color:var(--astro-code-token-keyword)">import</span><span style="color:var(--astro-code-foreground)"> { parse } </span><span style="color:var(--astro-code-token-keyword)">from</span><span style="color:var(--astro-code-token-string-expression)"> '@markmap/parse'</span><span style="color:var(--astro-code-foreground)">;</span></span>
+<span class="line"><span style="color:var(--astro-code-token-keyword)">import</span><span style="color:var(--astro-code-foreground)"> { Markmap } </span><span style="color:var(--astro-code-token-keyword)">from</span><span style="color:var(--astro-code-token-string-expression)"> '@markmap/view'</span><span style="color:var(--astro-code-foreground)">;</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:var(--astro-code-token-keyword)">const</span><span style="color:var(--astro-code-foreground)"> { </span><span style="color:var(--astro-code-token-constant)">root</span><span style="color:var(--astro-code-foreground)"> } </span><span style="color:var(--astro-code-token-keyword)">=</span><span style="color:var(--astro-code-token-function)"> parse</span><span style="color:var(--astro-code-foreground)">(markdown);</span></span>
+<span class="line"><span style="color:var(--astro-code-token-keyword)">const</span><span style="color:var(--astro-code-token-constant)"> mm</span><span style="color:var(--astro-code-token-keyword)"> =</span><span style="color:var(--astro-code-token-constant)"> Markmap</span><span style="color:var(--astro-code-token-function)">.create</span><span style="color:var(--astro-code-foreground)">(</span><span style="color:var(--astro-code-token-constant)">document</span><span style="color:var(--astro-code-token-function)">.querySelector</span><span style="color:var(--astro-code-foreground)">(</span><span style="color:var(--astro-code-token-string-expression)">'#map'</span><span style="color:var(--astro-code-foreground)">)</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-foreground)"> root);</span></span></code></pre>
+<p>To update the map, call <code>mm.setTree(root)</code>. Folded branches stay folded, so this suits live editing.</p>
+<h2 id="options">Options</h2>
+<p>Pass <code>ViewOptions</code> as the third argument of <code>Markmap.create</code>, or with <code>setTree</code> and <code>setOptions</code>. They include everything in <a href="../guide/options">Options</a>, where <code>theme</code> and <code>layout</code> are objects instead of names, plus:</p>
+<table>
+<thead>
+<tr>
+<th>Option</th>
+<th>Type</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>plugins</code></td>
+<td><code>ContentPlugin[]</code></td>
+<td>Inline content renderers. Defaults to <code>defaultContentPlugins</code></td>
+</tr>
+<tr>
+<td><code>highlight</code></td>
+<td><code>boolean</code></td>
+<td>Color code in notes. Defaults to <code>true</code></td>
+</tr>
+<tr>
+<td><code>measurer</code></td>
+<td><code>Measurer</code></td>
+<td>How text is measured. Defaults to a canvas measurer</td>
+</tr>
+<tr>
+<td><code>gestures</code></td>
+<td><code>Gestures, false</code></td>
+<td>How input drives the map. See <a href="#gestures">Gestures</a></td>
+</tr>
+</tbody>
+</table>
+<p>To apply options from a document, including names and theme options:</p>
+<pre class="astro-code css-variables" style="background-color:var(--astro-code-background);color:var(--astro-code-foreground); overflow-x: auto;" tabindex="0" data-language="js"><code><span class="line"><span style="color:var(--astro-code-token-keyword)">import</span><span style="color:var(--astro-code-foreground)"> { parse } </span><span style="color:var(--astro-code-token-keyword)">from</span><span style="color:var(--astro-code-token-string-expression)"> '@markmap/parse'</span><span style="color:var(--astro-code-foreground)">;</span></span>
+<span class="line"><span style="color:var(--astro-code-token-keyword)">import</span><span style="color:var(--astro-code-foreground)"> { Markmap</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-foreground)"> resolveViewOptions } </span><span style="color:var(--astro-code-token-keyword)">from</span><span style="color:var(--astro-code-token-string-expression)"> '@markmap/view'</span><span style="color:var(--astro-code-foreground)">;</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:var(--astro-code-token-keyword)">const</span><span style="color:var(--astro-code-foreground)"> { </span><span style="color:var(--astro-code-token-constant)">root</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-constant)"> frontmatter</span><span style="color:var(--astro-code-foreground)"> } </span><span style="color:var(--astro-code-token-keyword)">=</span><span style="color:var(--astro-code-token-function)"> parse</span><span style="color:var(--astro-code-foreground)">(markdown);</span></span>
+<span class="line"><span style="color:var(--astro-code-token-keyword)">const</span><span style="color:var(--astro-code-foreground)"> { </span><span style="color:var(--astro-code-token-constant)">options</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-constant)"> warnings</span><span style="color:var(--astro-code-foreground)"> } </span><span style="color:var(--astro-code-token-keyword)">=</span><span style="color:var(--astro-code-token-function)"> resolveViewOptions</span><span style="color:var(--astro-code-foreground)">({}</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-constant)"> frontmatter</span><span style="color:var(--astro-code-foreground)">.markmap);</span></span>
+<span class="line"><span style="color:var(--astro-code-token-keyword)">const</span><span style="color:var(--astro-code-token-constant)"> mm</span><span style="color:var(--astro-code-token-keyword)"> =</span><span style="color:var(--astro-code-token-constant)"> Markmap</span><span style="color:var(--astro-code-token-function)">.create</span><span style="color:var(--astro-code-foreground)">(svg</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-foreground)"> root</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-foreground)"> options);</span></span></code></pre>
+<h2 id="methods">Methods</h2>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>setTree(root, options?)</code></td>
+<td>Show a new tree, keeping folds for ids that still exist</td>
+</tr>
+<tr>
+<td><code>setOptions(options)</code></td>
+<td>Replace all options and redraw</td>
+</tr>
+<tr>
+<td><code>fit()</code></td>
+<td>Scale and center the drawing to fill the element</td>
+</tr>
+<tr>
+<td><code>zoomIn()</code>, <code>zoomOut()</code>, <code>zoomBy(k)</code></td>
+<td>Zoom around the center</td>
+</tr>
+<tr>
+<td><code>toggle(id)</code>, <code>setFolded(id, folded)</code></td>
+<td>Fold or unfold a node</td>
+</tr>
+<tr>
+<td><code>expandAll(id?)</code>, <code>foldAll(id?)</code></td>
+<td>Fold or unfold a subtree, the whole tree by default</td>
+</tr>
+<tr>
+<td><code>foldToLevel(level)</code></td>
+<td>Show the tree down to a level</td>
+</tr>
+<tr>
+<td><code>setFoldedIds(ids, { animate })</code></td>
+<td>Restore a saved fold state</td>
+</tr>
+<tr>
+<td><code>focusNode(id, { scale, animate })</code></td>
+<td>Unfold a node's ancestors and center on it</td>
+</tr>
+<tr>
+<td><code>openNotes(id)</code>, <code>closeNotes()</code></td>
+<td>Show or hide a node's notes</td>
+</tr>
+<tr>
+<td><code>on(type, listener)</code></td>
+<td>Listen to <code>render</code>, <code>zoom</code> or <code>fold</code>; returns an unsubscribe function</td>
+</tr>
+<tr>
+<td><code>destroy()</code></td>
+<td>Remove the map</td>
+</tr>
+</tbody>
+</table>
+<h2 id="gestures">Gestures</h2>
+<p>The map only offers actions, such as <code>toggle</code> and <code>expandAll</code>. The <code>gestures</code> option decides which input triggers them. By default, <code>defaultGestures</code> pans and zooms, toggles a branch when you click its circle, and toggles everything below it on Ctrl or Cmd + click.</p>
+<p>A set of gestures is a function that connects input to the map and returns a function that disconnects it. <code>mm.layoutPoint(clientX, clientY)</code> and <code>mm.hitAt(x, y)</code> tell you what the pointer is on, which can be a <code>toggle</code>, <code>action</code>, <code>link</code> or <code>node</code>. To make a click on a node's text fold it, and keep panning and zooming:</p>
+<pre class="astro-code css-variables" style="background-color:var(--astro-code-background);color:var(--astro-code-foreground); overflow-x: auto;" tabindex="0" data-language="js"><code><span class="line"><span style="color:var(--astro-code-token-keyword)">import</span><span style="color:var(--astro-code-foreground)"> { combineGestures</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-foreground)"> Markmap</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-foreground)"> panZoomGestures } </span><span style="color:var(--astro-code-token-keyword)">from</span><span style="color:var(--astro-code-token-string-expression)"> '@markmap/view'</span><span style="color:var(--astro-code-foreground)">;</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:var(--astro-code-token-keyword)">const</span><span style="color:var(--astro-code-token-function)"> clickText</span><span style="color:var(--astro-code-token-keyword)"> =</span><span style="color:var(--astro-code-foreground)"> (mm) </span><span style="color:var(--astro-code-token-keyword)">=&gt;</span><span style="color:var(--astro-code-foreground)"> {</span></span>
+<span class="line"><span style="color:var(--astro-code-token-keyword)">  const</span><span style="color:var(--astro-code-token-function)"> onClick</span><span style="color:var(--astro-code-token-keyword)"> =</span><span style="color:var(--astro-code-foreground)"> ({ clientX</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-foreground)"> clientY }) </span><span style="color:var(--astro-code-token-keyword)">=&gt;</span><span style="color:var(--astro-code-foreground)"> {</span></span>
+<span class="line"><span style="color:var(--astro-code-token-keyword)">    const</span><span style="color:var(--astro-code-token-constant)"> hit</span><span style="color:var(--astro-code-token-keyword)"> =</span><span style="color:var(--astro-code-token-constant)"> mm</span><span style="color:var(--astro-code-token-function)">.hitAt</span><span style="color:var(--astro-code-foreground)">(</span><span style="color:var(--astro-code-token-keyword)">...</span><span style="color:var(--astro-code-token-constant)">mm</span><span style="color:var(--astro-code-token-function)">.layoutPoint</span><span style="color:var(--astro-code-foreground)">(clientX</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-foreground)"> clientY));</span></span>
+<span class="line"><span style="color:var(--astro-code-token-keyword)">    if</span><span style="color:var(--astro-code-foreground)"> (</span><span style="color:var(--astro-code-token-constant)">hit</span><span style="color:var(--astro-code-foreground)">?.kind </span><span style="color:var(--astro-code-token-keyword)">===</span><span style="color:var(--astro-code-token-string-expression)"> 'node'</span><span style="color:var(--astro-code-foreground)">) </span><span style="color:var(--astro-code-token-constant)">mm</span><span style="color:var(--astro-code-token-function)">.toggle</span><span style="color:var(--astro-code-foreground)">(</span><span style="color:var(--astro-code-token-constant)">hit</span><span style="color:var(--astro-code-foreground)">.nodeId);</span></span>
+<span class="line"><span style="color:var(--astro-code-foreground)">  };</span></span>
+<span class="line"><span style="color:var(--astro-code-token-constant)">  mm</span><span style="color:var(--astro-code-token-function)">.</span><span style="color:var(--astro-code-token-constant)">element</span><span style="color:var(--astro-code-token-function)">.addEventListener</span><span style="color:var(--astro-code-foreground)">(</span><span style="color:var(--astro-code-token-string-expression)">'click'</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-foreground)"> onClick);</span></span>
+<span class="line"><span style="color:var(--astro-code-token-keyword)">  return</span><span style="color:var(--astro-code-foreground)"> () </span><span style="color:var(--astro-code-token-keyword)">=&gt;</span><span style="color:var(--astro-code-token-constant)"> mm</span><span style="color:var(--astro-code-token-function)">.</span><span style="color:var(--astro-code-token-constant)">element</span><span style="color:var(--astro-code-token-function)">.removeEventListener</span><span style="color:var(--astro-code-foreground)">(</span><span style="color:var(--astro-code-token-string-expression)">'click'</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-foreground)"> onClick);</span></span>
+<span class="line"><span style="color:var(--astro-code-foreground)">};</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:var(--astro-code-token-constant)">Markmap</span><span style="color:var(--astro-code-token-function)">.create</span><span style="color:var(--astro-code-foreground)">(svg</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-foreground)"> root</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-foreground)"> { gestures</span><span style="color:var(--astro-code-token-keyword)">:</span><span style="color:var(--astro-code-token-function)"> combineGestures</span><span style="color:var(--astro-code-foreground)">(panZoomGestures</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-foreground)"> clickText) });</span></span></code></pre>
+<p><code>pointerGestures</code> is the click and hover half of the default. Pass <code>gestures: false</code> to connect no input at all.</p>
+<h2 id="render-result">Render result</h2>
+<p><code>mm.result</code> is the latest render, which you can pass to <code>toSVGString</code> or <code>toPNG</code>. <code>mm.foldedIds</code> and the node ids make links to a particular view easy to build.</p>
+<h2 id="export">Export</h2>
+<pre class="astro-code css-variables" style="background-color:var(--astro-code-background);color:var(--astro-code-foreground); overflow-x: auto;" tabindex="0" data-language="js"><code><span class="line"><span style="color:var(--astro-code-token-keyword)">import</span><span style="color:var(--astro-code-foreground)"> { toPNG } </span><span style="color:var(--astro-code-token-keyword)">from</span><span style="color:var(--astro-code-token-string-expression)"> '@markmap/canvas'</span><span style="color:var(--astro-code-foreground)">;</span></span>
+<span class="line"><span style="color:var(--astro-code-token-keyword)">import</span><span style="color:var(--astro-code-foreground)"> { toSVGString } </span><span style="color:var(--astro-code-token-keyword)">from</span><span style="color:var(--astro-code-token-string-expression)"> '@markmap/render'</span><span style="color:var(--astro-code-foreground)">;</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:var(--astro-code-token-keyword)">const</span><span style="color:var(--astro-code-token-constant)"> svg</span><span style="color:var(--astro-code-token-keyword)"> =</span><span style="color:var(--astro-code-token-function)"> toSVGString</span><span style="color:var(--astro-code-foreground)">(</span><span style="color:var(--astro-code-token-constant)">mm</span><span style="color:var(--astro-code-foreground)">.result);</span></span>
+<span class="line"><span style="color:var(--astro-code-token-keyword)">const</span><span style="color:var(--astro-code-token-constant)"> png</span><span style="color:var(--astro-code-token-keyword)"> =</span><span style="color:var(--astro-code-token-keyword)"> await</span><span style="color:var(--astro-code-token-function)"> toPNG</span><span style="color:var(--astro-code-foreground)">(</span><span style="color:var(--astro-code-token-constant)">mm</span><span style="color:var(--astro-code-foreground)">.result</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-foreground)"> { colorScheme</span><span style="color:var(--astro-code-token-keyword)">:</span><span style="color:var(--astro-code-token-string-expression)"> 'dark'</span><span style="color:var(--astro-code-foreground)"> });</span></span></code></pre>
+<p>An image whose server does not allow cross-origin use shows its alt text in a PNG. To export without a browser, see <a href="../guide/use-with-nodejs">Use with Node.js</a>.</p>
+<h2 id="math">Math</h2>
+<p><code>remarkMath</code> parses <code>$…$</code>, and <code>mathContent</code> draws it. MathJax is loaded the first time a formula is drawn, so maps without math do not pay for it.</p>
+<pre class="astro-code css-variables" style="background-color:var(--astro-code-background);color:var(--astro-code-foreground); overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="color:var(--astro-code-token-function)">npm</span><span style="color:var(--astro-code-token-string)"> install</span><span style="color:var(--astro-code-token-string)"> @markmap/plugin-math</span></span></code></pre>
+<pre class="astro-code css-variables" style="background-color:var(--astro-code-background);color:var(--astro-code-foreground); overflow-x: auto;" tabindex="0" data-language="js"><code><span class="line"><span style="color:var(--astro-code-token-keyword)">import</span><span style="color:var(--astro-code-foreground)"> { parse } </span><span style="color:var(--astro-code-token-keyword)">from</span><span style="color:var(--astro-code-token-string-expression)"> '@markmap/parse'</span><span style="color:var(--astro-code-foreground)">;</span></span>
+<span class="line"><span style="color:var(--astro-code-token-keyword)">import</span><span style="color:var(--astro-code-foreground)"> { mathContent</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-foreground)"> remarkMath } </span><span style="color:var(--astro-code-token-keyword)">from</span><span style="color:var(--astro-code-token-string-expression)"> '@markmap/plugin-math'</span><span style="color:var(--astro-code-foreground)">;</span></span>
+<span class="line"><span style="color:var(--astro-code-token-keyword)">import</span><span style="color:var(--astro-code-foreground)"> { defaultContentPlugins } </span><span style="color:var(--astro-code-token-keyword)">from</span><span style="color:var(--astro-code-token-string-expression)"> '@markmap/render'</span><span style="color:var(--astro-code-foreground)">;</span></span>
+<span class="line"><span style="color:var(--astro-code-token-keyword)">import</span><span style="color:var(--astro-code-foreground)"> { Markmap } </span><span style="color:var(--astro-code-token-keyword)">from</span><span style="color:var(--astro-code-token-string-expression)"> '@markmap/view'</span><span style="color:var(--astro-code-foreground)">;</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:var(--astro-code-token-keyword)">const</span><span style="color:var(--astro-code-foreground)"> { </span><span style="color:var(--astro-code-token-constant)">root</span><span style="color:var(--astro-code-foreground)"> } </span><span style="color:var(--astro-code-token-keyword)">=</span><span style="color:var(--astro-code-token-function)"> parse</span><span style="color:var(--astro-code-foreground)">(markdown</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-foreground)"> { plugins</span><span style="color:var(--astro-code-token-keyword)">:</span><span style="color:var(--astro-code-foreground)"> [remarkMath] });</span></span>
+<span class="line"><span style="color:var(--astro-code-token-constant)">Markmap</span><span style="color:var(--astro-code-token-function)">.create</span><span style="color:var(--astro-code-foreground)">(svg</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-foreground)"> root</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-foreground)"> { plugins</span><span style="color:var(--astro-code-token-keyword)">:</span><span style="color:var(--astro-code-foreground)"> [</span><span style="color:var(--astro-code-token-keyword)">...</span><span style="color:var(--astro-code-foreground)">defaultContentPlugins</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-foreground)"> mathContent] });</span></span></code></pre>
+<p>With <code>&lt;markmap-view&gt;</code>:</p>
+<pre class="astro-code css-variables" style="background-color:var(--astro-code-background);color:var(--astro-code-foreground); overflow-x: auto;" tabindex="0" data-language="js"><code><span class="line"><span style="color:var(--astro-code-token-constant)">view</span><span style="color:var(--astro-code-foreground)">.parseOptions </span><span style="color:var(--astro-code-token-keyword)">=</span><span style="color:var(--astro-code-foreground)"> { plugins</span><span style="color:var(--astro-code-token-keyword)">:</span><span style="color:var(--astro-code-foreground)"> [remarkMath] };</span></span>
+<span class="line"><span style="color:var(--astro-code-token-constant)">view</span><span style="color:var(--astro-code-foreground)">.options </span><span style="color:var(--astro-code-token-keyword)">=</span><span style="color:var(--astro-code-foreground)"> { plugins</span><span style="color:var(--astro-code-token-keyword)">:</span><span style="color:var(--astro-code-foreground)"> [</span><span style="color:var(--astro-code-token-keyword)">...</span><span style="color:var(--astro-code-foreground)">defaultContentPlugins</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-foreground)"> mathContent] };</span></span></code></pre>
+<h2 id="toolbar">Toolbar</h2>
+<p>With <code>&lt;markmap-view&gt;</code>, add the <code>toolbar</code> attribute. Otherwise:</p>
+<pre class="astro-code css-variables" style="background-color:var(--astro-code-background);color:var(--astro-code-foreground); overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="color:var(--astro-code-token-function)">npm</span><span style="color:var(--astro-code-token-string)"> install</span><span style="color:var(--astro-code-token-string)"> @markmap/toolbar</span></span></code></pre>
+<pre class="astro-code css-variables" style="background-color:var(--astro-code-background);color:var(--astro-code-foreground); overflow-x: auto;" tabindex="0" data-language="js"><code><span class="line"><span style="color:var(--astro-code-token-keyword)">import</span><span style="color:var(--astro-code-foreground)"> { createToolbar } </span><span style="color:var(--astro-code-token-keyword)">from</span><span style="color:var(--astro-code-token-string-expression)"> '@markmap/toolbar'</span><span style="color:var(--astro-code-foreground)">;</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:var(--astro-code-token-keyword)">const</span><span style="color:var(--astro-code-token-constant)"> toolbar</span><span style="color:var(--astro-code-token-keyword)"> =</span><span style="color:var(--astro-code-token-function)"> createToolbar</span><span style="color:var(--astro-code-foreground)">(mm);</span></span>
+<span class="line"><span style="color:var(--astro-code-token-constant)">document</span><span style="color:var(--astro-code-token-function)">.</span><span style="color:var(--astro-code-token-constant)">body</span><span style="color:var(--astro-code-token-function)">.append</span><span style="color:var(--astro-code-foreground)">(</span><span style="color:var(--astro-code-token-constant)">toolbar</span><span style="color:var(--astro-code-foreground)">.element);</span></span></code></pre>
+<p>The element is not positioned, so style <code>.markmap-toolbar</code> to place it. <code>items</code> takes <code>zoom-in</code>, <code>zoom-out</code>, <code>fit</code>, <code>expand-all</code> and <code>fold-level</code>, in the order you want them, and buttons of your own:</p>
+<pre class="astro-code css-variables" style="background-color:var(--astro-code-background);color:var(--astro-code-foreground); overflow-x: auto;" tabindex="0" data-language="js"><code><span class="line"><span style="color:var(--astro-code-token-function)">createToolbar</span><span style="color:var(--astro-code-foreground)">(mm</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-foreground)"> {</span></span>
+<span class="line"><span style="color:var(--astro-code-foreground)">  items</span><span style="color:var(--astro-code-token-keyword)">:</span><span style="color:var(--astro-code-foreground)"> [</span><span style="color:var(--astro-code-token-string-expression)">'zoom-in'</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-string-expression)"> 'zoom-out'</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-foreground)"> { label</span><span style="color:var(--astro-code-token-keyword)">:</span><span style="color:var(--astro-code-token-string-expression)"> 'Save'</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-function)"> onClick</span><span style="color:var(--astro-code-token-keyword)">:</span><span style="color:var(--astro-code-foreground)"> (mm) </span><span style="color:var(--astro-code-token-keyword)">=&gt;</span><span style="color:var(--astro-code-token-function)"> save</span><span style="color:var(--astro-code-foreground)">(</span><span style="color:var(--astro-code-token-constant)">mm</span><span style="color:var(--astro-code-foreground)">.foldedIds) }]</span><span style="color:var(--astro-code-token-punctuation)">,</span></span>
+<span class="line"><span style="color:var(--astro-code-foreground)">});</span></span></code></pre>
+<h2 id="canvas">Canvas</h2>
+<p>For very large maps, pass a canvas backend instead of an element. With <code>&lt;markmap-view&gt;</code>, set <code>renderer="canvas"</code>.</p>
+<pre class="astro-code css-variables" style="background-color:var(--astro-code-background);color:var(--astro-code-foreground); overflow-x: auto;" tabindex="0" data-language="sh"><code><span class="line"><span style="color:var(--astro-code-token-function)">npm</span><span style="color:var(--astro-code-token-string)"> install</span><span style="color:var(--astro-code-token-string)"> @markmap/canvas</span></span></code></pre>
+<pre class="astro-code css-variables" style="background-color:var(--astro-code-background);color:var(--astro-code-foreground); overflow-x: auto;" tabindex="0" data-language="js"><code><span class="line"><span style="color:var(--astro-code-token-keyword)">import</span><span style="color:var(--astro-code-foreground)"> { CanvasBackend } </span><span style="color:var(--astro-code-token-keyword)">from</span><span style="color:var(--astro-code-token-string-expression)"> '@markmap/canvas'</span><span style="color:var(--astro-code-foreground)">;</span></span>
+<span class="line"><span style="color:var(--astro-code-token-keyword)">import</span><span style="color:var(--astro-code-foreground)"> { Markmap } </span><span style="color:var(--astro-code-token-keyword)">from</span><span style="color:var(--astro-code-token-string-expression)"> '@markmap/view'</span><span style="color:var(--astro-code-foreground)">;</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:var(--astro-code-token-keyword)">const</span><span style="color:var(--astro-code-token-constant)"> mm</span><span style="color:var(--astro-code-token-keyword)"> =</span><span style="color:var(--astro-code-token-keyword)"> new</span><span style="color:var(--astro-code-token-function)"> Markmap</span><span style="color:var(--astro-code-foreground)">(</span><span style="color:var(--astro-code-token-keyword)">new</span><span style="color:var(--astro-code-token-function)"> CanvasBackend</span><span style="color:var(--astro-code-foreground)">(canvas)</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-foreground)"> options);</span></span></code></pre>
+<p>Canvas skips what is out of view and draws small text as bars, so it stays smooth with thousands of nodes. It has no accessibility tree yet, so use SVG unless your map needs this.</p>
+<footer>Designed with &hearts; by <a href="https://github.com/gera2ld" target="_blank" rel="noreferrer noopener">gera2ld</a></footer></div></main></body></html><script type="module" src="/_astro/_...id_.astro_astro_type_script_index_0_lang.BDwhOW80.js"></script>

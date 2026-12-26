@@ -1,0 +1,108 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><meta name="theme-color" content="#333333"><link rel="manifest" href="/manifest.json" crossorigin="use-credentials"><link rel="icon" type="image/png" href="/favicon.png"><style>
+			/* The editor has no prerendered styles. Keep in sync with --bg in style.css. */
+			html {
+				background: #faf9f6;
+			}
+			html.dark {
+				background: #141416;
+				color-scheme: dark;
+			}
+		</style><title>Options - markmap docs</title><meta name="Description" content="The documentation of markmap packages."><script>
+			// Fill in APIs that our dependencies use but older browsers lack, such as the outdated
+			// WebViews in some in-app browsers. Inline, so it runs before any code that needs them.
+
+			// Chrome 93
+			Object.hasOwn =
+				Object.hasOwn ||
+				function (obj, key) {
+					return Object.prototype.hasOwnProperty.call(obj, key);
+				};
+		</script><script>
+			// Before the first paint, so that dark mode does not flash light. Keep in sync with common.ts.
+			(() => {
+				let dark = null;
+				try {
+					dark = JSON.parse(localStorage.getItem('theme.dark'));
+				} catch {
+					// Storage can be blocked.
+				}
+				dark ??= matchMedia('(prefers-color-scheme: dark)').matches;
+				document.documentElement.classList.toggle('dark', dark);
+			})();
+		</script><script type="module" src="/_astro/base.astro_astro_type_script_index_0_lang.D35W6cZk.js"></script><link rel="stylesheet" href="/_astro/base.D0wFFXeA.css"></head><body><script>
+			// Browsers without Array.prototype.at (before Safari 15.4 / Chrome 92) are too old for the app,
+			// which would crash and leave a blank page. Say so instead. Keep in sync with sentry.ts.
+			if (![].at) {
+				document.write(
+					'<p style="margin:0;padding:16px;font:16px/1.5 system-ui,sans-serif">' +
+						'Your browser is out of date and cannot run Markmap. ' +
+						'Please update it, or open this page in another browser.</p>',
+				);
+			}
+		</script><nav class="site-nav"><button class="icon-btn sidebar-toggle" popovertarget="docs-sidebar" aria-label="Docs navigation" title="Docs navigation"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"></path></svg></button><a class="brand" href="/" aria-label="markmap"><img src="/favicon.png" width="20" height="20" alt=""><span class="brand-name">markmap</span></a><a href="/editor">Editor</a><a aria-current="page" href="/docs/introduction">Docs</a><span class="spacer"></span><span class="star"></span><a href="https://github.com/markmap/markmap" target="_blank" rel="noreferrer noopener">GitHub</a><button class="icon-btn theme-toggle" aria-label="Toggle dark mode" title="Toggle dark mode"><svg class="sun" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"></path></svg><svg class="moon" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z"></path></svg></button></nav><script type="module" src="/_astro/header.astro_astro_type_script_index_0_lang.qBBlru_L.js"></script><main class="docs"><aside id="docs-sidebar" popover><ul class="toc"><li class="toc-item"><a href="/docs/introduction">Introduction</a></li><li class="toc-item"><a href="/docs/faq">FAQ</a></li><li class="toc-item"><a href="/docs/related-projects">Related projects</a></li><li class="toc-item"><a href="/docs/migration">Migrating from 0.18</a></li><li class="toc-sep">Guide</li><li class="toc-item"><a href="/docs/guide/writing">Writing maps</a></li><li class="toc-item"><a href="/docs/guide/themes-and-layouts">Themes and layouts</a></li><li class="toc-item"><a class="active" href="/docs/guide/options">Options</a></li><li class="toc-item toc-heading" style="padding-left: 8px"><a href="#look">Look</a></li><li class="toc-item toc-heading" style="padding-left: 16px"><a href="#theme">theme</a></li><li class="toc-item toc-heading" style="padding-left: 16px"><a href="#layout">layout</a></li><li class="toc-item toc-heading" style="padding-left: 16px"><a href="#direction">direction</a></li><li class="toc-item toc-heading" style="padding-left: 16px"><a href="#colorscheme">colorScheme</a></li><li class="toc-item toc-heading" style="padding-left: 16px"><a href="#color">color</a></li><li class="toc-item toc-heading" style="padding-left: 16px"><a href="#colordepth">colorDepth</a></li><li class="toc-item toc-heading" style="padding-left: 8px"><a href="#layout-1">Layout</a></li><li class="toc-item toc-heading" style="padding-left: 16px"><a href="#wrapwidth">wrapWidth</a></li><li class="toc-item toc-heading" style="padding-left: 16px"><a href="#levelgap">levelGap</a></li><li class="toc-item toc-heading" style="padding-left: 16px"><a href="#siblinggap">siblingGap</a></li><li class="toc-item toc-heading" style="padding-left: 8px"><a href="#behavior">Behavior</a></li><li class="toc-item toc-heading" style="padding-left: 16px"><a href="#foldlevel">foldLevel</a></li><li class="toc-item toc-heading" style="padding-left: 16px"><a href="#duration">duration</a></li><li class="toc-item toc-heading" style="padding-left: 16px"><a href="#zoom">zoom</a></li><li class="toc-item toc-heading" style="padding-left: 16px"><a href="#pan">pan</a></li><li class="toc-item toc-heading" style="padding-left: 16px"><a href="#minscale">minScale</a></li><li class="toc-item toc-heading" style="padding-left: 16px"><a href="#maxscale">maxScale</a></li><li class="toc-item toc-heading" style="padding-left: 16px"><a href="#fitpadding">fitPadding</a></li><li class="toc-item toc-heading" style="padding-left: 16px"><a href="#fitmaxscale">fitMaxScale</a></li><li class="toc-item toc-heading" style="padding-left: 8px"><a href="#in-code">In code</a></li><li class="toc-item"><a href="/docs/guide/magic-comments">Magic comments</a></li><li class="toc-item"><a href="/docs/guide/use-with-nodejs">Use with Node.js</a></li><li class="toc-sep">Packages</li><li class="toc-item"><a href="/docs/packages/autoloader">@markmap/autoloader</a></li><li class="toc-item"><a href="/docs/packages/element">@markmap/element</a></li><li class="toc-item"><a href="/docs/packages/view">@markmap/view</a></li><li class="toc-item"><a href="/docs/packages/cli">@markmap/cli</a></li><li class="toc-item"><a href="/docs/packages/coc-markmap">coc-markmap</a></li></ul></aside><div class="markdown"><h1>Options</h1><p>Options go in the frontmatter of your Markdown, under <code>markmap</code>:</p>
+<pre class="astro-code css-variables" style="background-color:var(--astro-code-background);color:var(--astro-code-foreground); overflow-x: auto;" tabindex="0" data-language="md"><code><span class="line"><span style="color:var(--astro-code-foreground)">---</span></span>
+<span class="line"><span style="color:var(--astro-code-foreground)">markmap:</span></span>
+<span class="line"><span style="color:var(--astro-code-foreground)">  theme: cards</span></span>
+<span class="line"><span style="color:var(--astro-code-foreground)">  layout: two-sided</span></span>
+<span class="line"><span style="color:var(--astro-code-foreground)">  foldLevel: 2</span></span>
+<span class="line"><span style="color:var(--astro-code-foreground)">---</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:var(--astro-code-foreground);font-weight:bold"># Markdown content here</span></span></code></pre>
+<p>Values that are invalid or unknown are ignored and reported as warnings. The <a href="/editor">editor</a> lists them below the map. In code, <code>resolveViewOptions</code> returns them.</p>
+<h2 id="look">Look</h2>
+<h3 id="theme">theme</h3>
+<p>Type: <code>string</code>, default: <code>classic</code></p>
+<p>One of <code>classic</code>, <code>cards</code> and <code>minimal</code>. See <a href="themes-and-layouts">Themes and layouts</a>.</p>
+<h3 id="layout">layout</h3>
+<p>Type: <code>string</code>, default: <code>tree</code></p>
+<p>One of <code>tree</code>, <code>two-sided</code> and <code>org-chart</code>.</p>
+<h3 id="direction">direction</h3>
+<p>Type: <code>'ltr' | 'rtl'</code>, default: <code>ltr</code></p>
+<p><code>rtl</code> is for right-to-left languages such as Arabic, Hebrew and Persian. See <a href="themes-and-layouts#right-to-left">Right to left</a>.</p>
+<h3 id="colorscheme">colorScheme</h3>
+<p>Type: <code>'light' | 'dark' | 'auto'</code>, default: <code>light</code></p>
+<p><code>auto</code> follows the reader's system setting.</p>
+<h3 id="color">color</h3>
+<p>Type: <code>string | string[]</code>, default: the d3 category10 palette</p>
+<p>Branch colors, cycled through. One color paints every branch the same. For the <code>classic</code> and <code>cards</code> themes.</p>
+<h3 id="colordepth">colorDepth</h3>
+<p>Type: <code>number</code>, default: <code>0</code></p>
+<p>Nodes deeper than this level take their ancestor's color, where the root is level 1. <code>0</code> disables this. For the <code>classic</code> and <code>cards</code> themes.</p>
+<h2 id="layout-1">Layout</h2>
+<h3 id="wrapwidth">wrapWidth</h3>
+<p>Type: <code>number</code>, default: <code>0</code></p>
+<p>Wrap labels wider than this, in px. <code>0</code> disables wrapping.</p>
+<h3 id="levelgap">levelGap</h3>
+<p>Type: <code>number</code>, default: <code>80</code></p>
+<p>The gap between levels.</p>
+<h3 id="siblinggap">siblingGap</h3>
+<p>Type: <code>number</code>, default: <code>5</code></p>
+<p>The gap between siblings. The org chart keeps siblings three times this far apart.</p>
+<h2 id="behavior">Behavior</h2>
+<h3 id="foldlevel">foldLevel</h3>
+<p>Type: <code>number</code>, default: none</p>
+<p>Fold nodes at this depth and deeper when they first appear. The root is depth 0, so <code>1</code> shows only the root's children. To fold chosen branches instead, see <a href="magic-comments">Magic comments</a>.</p>
+<h3 id="duration">duration</h3>
+<p>Type: <code>number</code>, default: <code>500</code></p>
+<p>Length of fold, update and fit animations, in ms. <code>0</code> disables them, and so does the reader's <code>prefers-reduced-motion</code> setting.</p>
+<h3 id="zoom">zoom</h3>
+<p>Type: <code>boolean</code>, default: <code>true</code></p>
+<p>Allow zooming with the wheel or a pinch.</p>
+<h3 id="pan">pan</h3>
+<p>Type: <code>boolean</code>, default: <code>true</code></p>
+<p>Allow panning by dragging.</p>
+<h3 id="minscale">minScale</h3>
+<p>Type: <code>number</code>, default: <code>0.1</code></p>
+<p>The smallest scale to zoom out to. <code>fit()</code> may go further to show everything.</p>
+<h3 id="maxscale">maxScale</h3>
+<p>Type: <code>number</code>, default: <code>8</code></p>
+<p>The largest scale to zoom in to.</p>
+<h3 id="fitpadding">fitPadding</h3>
+<p>Type: <code>number</code>, default: <code>20</code></p>
+<p>Space kept around the drawing when fitting it to the view, in px.</p>
+<h3 id="fitmaxscale">fitMaxScale</h3>
+<p>Type: <code>number</code>, default: <code>2</code></p>
+<p>The largest scale <code>fit()</code> zooms in to.</p>
+<h2 id="in-code">In code</h2>
+<p>The same options, and a few more such as <code>plugins</code>, are <code>ViewOptions</code> in <a href="../packages/view#options">@markmap/view</a>.</p>
+<footer>Designed with &hearts; by <a href="https://github.com/gera2ld" target="_blank" rel="noreferrer noopener">gera2ld</a></footer></div></main></body></html><script type="module" src="/_astro/_...id_.astro_astro_type_script_index_0_lang.BDwhOW80.js"></script>
