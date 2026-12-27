@@ -824,6 +824,22 @@ const smallMap = (options = {}) =>
   });
 
 describe('zoom limits', () => {
+  it.each([
+    [40, 200],
+    [200, 24],
+  ])('keeps fit invertible when padding fills a %d by %d view', (width, height) => {
+    const mm = Markmap.create(createSvg(width, height), parse('# Root\n\n## A').root, {
+      measurer: approximateMeasurer,
+      duration: 0,
+    });
+    const scale = mm.transform.k;
+    expect(scale).toBeGreaterThan(0);
+    expect(mm.scaleLimits[0]).toBeGreaterThan(0);
+    mm.zoomIn();
+    expect(mm.transform.k).toBeGreaterThan(scale);
+    expect(mm.layoutPoint(width / 2, height / 2).every(Number.isFinite)).toBe(true);
+  });
+
   it('stops zooming at the limits', () => {
     const mm = smallMap({ minScale: 0.5, maxScale: 3 });
     expect(mm.scaleLimits).toEqual([0.5, 3]);
