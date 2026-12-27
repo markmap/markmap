@@ -24,6 +24,8 @@ markmap notes.md
 
 This writes `notes.html`, one file that works offline, and opens it. Images in the Markdown file's folder are built in, and math comes along only when the document uses it.
 
+For a file named `C#.png`, write `![logo](C%23.png)` in Markdown. The CLI includes the image in HTML, SVG and PNG exports and refuses to overwrite it with `-o`.
+
 ```
 Usage: markmap [options] <file.md>
 

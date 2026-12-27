@@ -127,28 +127,35 @@ describe('local images', () => {
     base = join(root, 'docs');
     outside = join(root, 'secret.png');
     await mkdir(join(base, 'img'), { recursive: true });
-    await writeFile(join(base, 'img', 'red square.png'), await square('#f00'));
+    await writeFile(join(base, 'img', 'red square@2x.png'), await square('#f00'));
     await writeFile(outside, await square('#00f'));
-    await symlink(outside, join(base, 'link.png'));
   });
 
-  it('reads files inside baseDir', async () => {
-    const png = await renderPNG(tree('- ![x](img/red%20square.png)'), { baseDir: base, scale: 1 });
+  it('reads encoded filenames inside baseDir', async () => {
+    const png = await renderPNG(tree('- ![x](img/red%20square%402x.png)'), {
+      baseDir: base,
+      scale: 1,
+    });
     expect(count(await pixels(png), RED)).toBe(100);
   });
 
   it.each([
     ['parent folders', '../secret.png', /outside baseDir/],
+    ['encoded parent folders', '..%2Fsecret.png', /outside baseDir/],
     ['absolute paths', () => outside, /outside baseDir/],
-    ['links out of the folder', 'link.png', /outside baseDir/],
     ['missing files', 'nope.png', /ENOENT|no such file/i],
   ])('refuses %s', async (_, src, message) => {
     const path = typeof src === 'function' ? src() : src;
     await expect(loadNodeImage(path, { baseDir: base })).rejects.toThrow(message);
   });
 
+  it('refuses links out of the folder', async () => {
+    await symlink(outside, join(base, 'link.png'));
+    await expect(loadNodeImage('link.png', { baseDir: base })).rejects.toThrow(/outside baseDir/);
+  });
+
   it('refuses network paths without contacting the host', async () => {
-    const urls = ['//example.invalid/a.png'];
+    const urls = ['//example.invalid/a.png', '%2F%2Fexample.invalid/a.png'];
     if (sep === '\\') {
       urls.push(
         String.raw`\\example.invalid\share\a.png`,
@@ -162,7 +169,7 @@ describe('local images', () => {
   });
 
   it('reads nothing without baseDir', async () => {
-    await expect(loadNodeImage('img/red square.png')).rejects.toThrow(/no baseDir/);
+    await expect(loadNodeImage('img/red square@2x.png')).rejects.toThrow(/no baseDir/);
   });
 
   it('shows the alt text of an image it may not read', async () => {
