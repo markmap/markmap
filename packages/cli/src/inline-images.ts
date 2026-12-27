@@ -16,7 +16,10 @@ const NOT_A_PATH = /^(?:[a-z][a-z0-9+.-]*:|\/\/)/i;
 /** `\\host\…` or `/\host/…` once decoded: a network share on Windows. */
 const NETWORK_PATH = sep === '\\' ? /^[\\/]{2}/ : /^\/\//;
 
-/** Decode the local filename, including reserved characters such as `%23` for `#`. */
+/**
+ * The file a URL in the Markdown points at, if it can point at one. Reserved characters
+ * are decoded too: `C%23.png` is the file `C#.png`.
+ */
 export function localPath(url: string, baseDir: string): string | undefined {
   if (!url || NOT_A_PATH.test(url)) return undefined;
   try {
