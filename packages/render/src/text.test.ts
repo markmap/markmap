@@ -216,6 +216,43 @@ describe('layoutText', () => {
     expect(result.height).toBe(30);
   });
 
+  it('keeps punctuation on the same line as the atom before it', () => {
+    const box: ContentPlugin = {
+      name: 'box',
+      atoms: {
+        footnoteReference: {
+          measure: () => ({ width: 20, height: 10, baseline: 10 }),
+          render: (_inline, { x, y, width: w, height: h }) => [{ kind: 'rect', x, y, w, h }],
+        },
+      },
+    };
+    const place = (after: Inline[]) => {
+      const { runs, primitives } = layout(
+        [...text('aaa '), { type: 'footnoteReference', identifier: 'x' }, ...after],
+        { plugins: [...defaultContentPlugins, box], wrapWidth: 60 },
+      );
+      const atom = primitives.find((p) => p.kind === 'rect') as { x: number; y: number };
+      return { atom: [atom.x, atom.y], runs: runs.map((r) => [r.text, r.x, r.y]) };
+    };
+    // The atom alone fits on the first line, but not with the period.
+    expect(place(text('. b'))).toEqual({
+      atom: [0, 12],
+      runs: [
+        ['aaa', 0, 9.5],
+        ['. b', 20, 22],
+      ],
+    });
+    expect(place([{ type: 'strong', children: text('.') }]).atom).toEqual([0, 12]);
+    // Other text may still start a line.
+    expect(place(text('b'))).toEqual({
+      atom: [40, 0],
+      runs: [
+        ['aaa ', 0, 10],
+        ['b', 0, 22],
+      ],
+    });
+  });
+
   it('adds a checkbox for task items', () => {
     const task = { ...node, content: text('todo'), data: { checked: true } };
     const content = transformContent(defaultContentPlugins, { theme, measurer: mono, node: task });
