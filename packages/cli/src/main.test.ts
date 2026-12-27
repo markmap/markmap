@@ -160,8 +160,21 @@ describe('markmap', () => {
     expect(err).not.toContain('example.com');
   });
 
+  it('inlines an encoded filename and recognizes the same file as an output', async () => {
+    const image = inDir('C#@2x.png');
+    const markdown = inDir('notes.md');
+    await writeFile(image, Buffer.from(PIXEL, 'base64'));
+    await writeFile(markdown, '# Notes\n\n- ![logo](C%23%402x.png)');
+    await run([markdown, '--no-open']);
+    const page = pageData(await readFile(inDir('notes.html'), 'utf8'));
+    expect(page.images).toEqual({ 'C%23%402x.png': `data:image/png;base64,${PIXEL}` });
+    expect(await run([markdown, '--svg', '-o', image])).toBe(1);
+    expect(err).toContain('it is an image the input uses');
+    expect(await readFile(image, 'base64')).toBe(PIXEL);
+  });
+
   it('does not treat network paths as local files', () => {
-    const urls = ['//example.invalid/a.png'];
+    const urls = ['//example.invalid/a.png', '%2F%2Fexample.invalid/a.png'];
     if (sep === '\\') {
       urls.push(
         String.raw`\\example.invalid\share\a.png`,
