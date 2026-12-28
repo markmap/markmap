@@ -575,7 +575,9 @@ export class Markmap {
     this.pendingFit?.disconnect();
     this.pendingFit = undefined;
     const box: Rect = this.current.bounds;
-    const padding = this.options.fitPadding ?? 0;
+    // Leave at least one pixel for the drawing so the zoom transform stays invertible.
+    const maxPadding = Math.max(0, (Math.min(width, height) - 1) / 2);
+    const padding = Math.min(this.options.fitPadding ?? 0, maxPadding);
     const scale = Math.min(
       (width - padding * 2) / box.width,
       (height - padding * 2) / box.height,
