@@ -1,11 +1,5 @@
 import type { Definition, Nodes, Parent, Root } from 'mdast';
-
-function visit(node: Nodes, fn: (node: Nodes) => void) {
-  if ('children' in node) {
-    for (const child of node.children) visit(child, fn);
-  }
-  fn(node);
-}
+import { visit } from './visit';
 
 /** Replace `[text][ref]` and `![alt][ref]` with plain links and images, and drop definitions. */
 export function remarkResolveReferences() {

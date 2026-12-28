@@ -43,6 +43,7 @@ Anything else, such as paragraphs, code blocks, tables and quotes, becomes a **n
 
 - A paragraph under a heading belongs to that heading.
 - In a list item with several paragraphs, the first is the label and the rest are notes.
+- A footnote is a note on every node that refers to it.
 - Blocks before the first heading belong to the root.
 
 ````markmap

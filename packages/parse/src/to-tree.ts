@@ -1,5 +1,6 @@
 import { assignIds, type Note, type MarkmapNode, type MdastBlock } from '@markmap/core';
 import type { List, ListItem, Node, PhrasingContent, Root, RootContent } from 'mdast';
+import { attachFootnotes } from './footnotes';
 
 export interface ToTreeOptions {
   /** Title for a synthesized root, usually from frontmatter. */
@@ -13,6 +14,7 @@ export interface ToTreeOptions {
  * - Other blocks become notes of the node that owns them. Blocks before the first
  *   heading attach to the root.
  * - A lone top-level H1 becomes the root, unless `title` is given.
+ * - Footnotes become notes of the nodes that refer to them.
  * - Raw HTML, frontmatter and link definitions are dropped. A `<!-- markmap: … -->`
  *   comment in a label sets node options: `fold` folds the node, `foldAll` folds it
  *   and everything below.
@@ -34,6 +36,7 @@ export function toTree(mdast: Root, options: ToTreeOptions = {}): MarkmapNode {
   }
 
   if (!options.title) root = promoteSingleH1(root);
+  attachFootnotes(root, mdast, (node, block) => attach(node, block as MdastBlock));
   return assignIds(root);
 }
 
@@ -56,6 +59,7 @@ function addBlock(parent: MarkmapNode, block: RootContent) {
     case 'html':
     case 'yaml':
     case 'definition':
+    case 'footnoteDefinition':
       return;
     default:
       attach(parent, block as MdastBlock);
