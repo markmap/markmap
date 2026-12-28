@@ -1,0 +1,38 @@
+name: Version
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write # push the commit and the tag
+  actions: write # start the Release workflow
+
+jobs:
+  version:
+    if: github.ref == 'refs/heads/master'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/setup@v3
+        name: Install pnpm
+        with:
+          version: 12
+          runtime: node@26
+          cache: true
+      - run: pnpm run version-packages
+      - run: pnpm run build
+      - name: Commit, tag and push
+        run: |
+          TAG="v$(node -p "require('./package.json').version")"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "chore: release ${TAG#v}"
+          git tag -a "$TAG" -m "chore: release ${TAG#v}"
+          git push --atomic origin HEAD:master "$TAG"
+          echo "TAG=$TAG" >> "$GITHUB_ENV"
+      # A tag pushed with the built-in token does not trigger other workflows.
+      - name: Start the Release workflow
+        run: gh workflow run release.yml --ref "$TAG"
+        env:
+          GH_TOKEN: ${{ github.token }}

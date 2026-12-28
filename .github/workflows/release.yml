@@ -1,0 +1,47 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch: # started by the Version workflow, on the tag
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write # npm trusted publishing
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/setup@v3
+        name: Install pnpm
+        with:
+          version: 12
+          runtime: node@26
+          cache: true
+      - name: Check that the tag matches the version
+        run: |
+          VERSION="$(node -p "require('./package.json').version")"
+          if [ "$GITHUB_REF" != "refs/tags/v$VERSION" ]; then
+            echo "::error::$GITHUB_REF is not the tag for version $VERSION."
+            exit 1
+          fi
+      # Skips versions that are already on npm.
+      - run: pnpm run release
+
+  release:
+    needs: publish
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Create the GitHub release if it is missing
+        run: |
+          gh release view "$TAG" ||
+            gh release create "$TAG" --verify-tag --title "$TAG" --generate-notes --prerelease="$PRERELEASE"
+        env:
+          GH_REPO: ${{ github.repository }}
+          GH_TOKEN: ${{ github.token }}
+          PRERELEASE: ${{ contains(github.ref_name, '-') }}
+          TAG: ${{ github.ref_name }}

@@ -16,7 +16,7 @@
     "build:types": "tsc -b",
     "build:js": "pnpm -r build:js",
     "changeset": "changeset",
-    "version-packages": "changeset version && pnpm install --lockfile-only",
+    "version-packages": "sh scripts/version-packages.sh",
     "release": "pnpm build && changeset publish --no-git-tag"
   },
   "devDependencies": {
