@@ -253,6 +253,37 @@ describe('layoutText', () => {
     });
   });
 
+  it('breaks after an atom when it cannot share a line with the text stuck to it', () => {
+    const box: ContentPlugin = {
+      name: 'box',
+      atoms: {
+        footnoteReference: {
+          measure: () => ({ width: 80, height: 10, baseline: 10 }),
+          render: (_inline, { x, y, width: w, height: h }) => [{ kind: 'rect', x, y, w, h }],
+        },
+      },
+    };
+    const place = (after: string) => {
+      const content: Inline[] = [{ type: 'footnoteReference', identifier: 'x' }, ...text(after)];
+      const { runs, primitives } = layout(content, {
+        plugins: [...defaultContentPlugins, box],
+        wrapWidth: 150,
+      });
+      const atom = primitives.find((p) => p.kind === 'rect') as { y: number };
+      return { atomY: atom.y, runs: runs.map((r) => [r.text, r.x, r.y]) };
+    };
+    expect(place(':explanation')).toEqual({ atomY: 0, runs: [[':explanation', 0, 22]] });
+    expect(place('...):note')).toEqual({ atomY: 0, runs: [['...):note', 0, 22]] });
+    // The rest is split only when it is wider than a line by itself.
+    expect(place(':internationalization')).toEqual({
+      atomY: 0,
+      runs: [
+        [':internationali', 0, 22],
+        ['zation', 0, 34],
+      ],
+    });
+  });
+
   it('adds a checkbox for task items', () => {
     const task = { ...node, content: text('todo'), data: { checked: true } };
     const content = transformContent(defaultContentPlugins, { theme, measurer: mono, node: task });

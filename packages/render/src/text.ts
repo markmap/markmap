@@ -253,6 +253,13 @@ function breakLines(units: Unit[], wrapWidth: number, ctx: InlineContext): Line[
       return;
     }
     if (unit.space && !line.length) return;
+    // Too wide with its punctuation: break after the atom before splitting any text.
+    const [first, ...rest] = unit.items;
+    if (wrapWidth > 0 && unit.width > wrapWidth && first?.kind === 'atom' && rest.length) {
+      push({ ...unit, items: [first], width: first.width });
+      push({ ...unit, items: rest, width: unit.width - first.width });
+      return;
+    }
     if (wrapWidth > 0 && !unit.space && line.length && lineWidth + unit.width > wrapWidth) {
       while (line.at(-1)?.space) lineWidth -= line.pop()!.width;
       lines.push([]);
