@@ -59,6 +59,13 @@ describe('notesToHtml', () => {
     expect(html).toContain('<td>c</td>');
   });
 
+  it('shows footnotes that are defined in another section', async () => {
+    const [a, b] = parse('# R\n\n## A\n\nText[^1].\n\n## B[^1]\n\n## C\n\n[^1]: Footnote.').root
+      .children;
+    expect(await notesToHtml(a.notes)).toContain('<p>Footnote. <a');
+    expect(await notesToHtml(b.notes)).toBe('<p>Footnote.</p>');
+  });
+
   it('opens links in a new tab and drops unsafe URLs', async () => {
     const html = await notesToHtml(
       notesOf('- a\n\n  [ok](https://x.y) [bad](javascript:alert(1))'),
