@@ -158,6 +158,7 @@ function toUnits(items: Item[], ctx: InlineContext): Unit[] {
   const units: Unit[] = [];
   let current: Unit | undefined;
   let prevSpace = true;
+  let prevAtom = false;
   let prevText = '';
   const start = (space: boolean) => {
     current = { items: [], width: 0, space, newline: false };
@@ -170,20 +171,22 @@ function toUnits(items: Item[], ctx: InlineContext): Unit[] {
       units.push({ items: [], width: 0, space: false, newline: true });
       current = undefined;
       prevSpace = true;
+      prevAtom = false;
       continue;
     }
     if (item.kind === 'atom') {
       start(false).items.push(item);
       current!.width = item.width;
-      current = undefined;
-      prevSpace = true;
+      prevSpace = false;
+      prevAtom = true;
       continue;
     }
     if (item.kind === 'pad') {
-      const unit = !current || current.space || prevSpace ? start(false) : current;
+      const unit = !current || current.space || prevSpace || prevAtom ? start(false) : current;
       unit.items.push(item);
       unit.width += item.width;
       prevSpace = false;
+      prevAtom = false;
       continue;
     }
     for (const { segment } of segmenter.segment(item.text)) {
@@ -191,7 +194,7 @@ function toUnits(items: Item[], ctx: InlineContext): Unit[] {
       const breakable =
         space ||
         prevSpace ||
-        ((CJK.test(segment[0]) || CJK.test(prevText.at(-1) ?? '')) &&
+        ((prevAtom || CJK.test(segment[0]) || CJK.test(prevText.at(-1) ?? '')) &&
           !NO_BREAK_BEFORE.test(segment));
       const value = space ? ' ' : replaceInvalidXmlChars(segment);
       const unit = !current || breakable || current.space ? start(space) : current;
@@ -203,6 +206,7 @@ function toUnits(items: Item[], ctx: InlineContext): Unit[] {
       } else unit.items.push({ ...item, text: value, width });
       unit.width += width;
       prevSpace = space;
+      prevAtom = false;
       prevText = segment;
     }
   }
@@ -249,6 +253,13 @@ function breakLines(units: Unit[], wrapWidth: number, ctx: InlineContext): Line[
       return;
     }
     if (unit.space && !line.length) return;
+    // Too wide with its punctuation: break after the atom before splitting any text.
+    const [first, ...rest] = unit.items;
+    if (wrapWidth > 0 && unit.width > wrapWidth && first?.kind === 'atom' && rest.length) {
+      push({ ...unit, items: [first], width: first.width });
+      push({ ...unit, items: rest, width: unit.width - first.width });
+      return;
+    }
     if (wrapWidth > 0 && !unit.space && line.length && lineWidth + unit.width > wrapWidth) {
       while (line.at(-1)?.space) lineWidth -= line.pop()!.width;
       lines.push([]);
