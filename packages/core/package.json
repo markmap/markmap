@@ -1,6 +1,6 @@
 {
   "name": "@markmap/core",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "description": "Markmap types, tree utilities and plugin contracts",
   "homepage": "https://github.com/markmap/markmap#readme",
   "license": "MIT",
