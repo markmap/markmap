@@ -29,6 +29,7 @@ const font: FontStyle = {
 /** Every character is 10px wide, so widths are easy to read. */
 const mono: Measurer = { measure: (text) => [...text].length * 10 };
 const text = (value: string): Inline[] => [{ type: 'text', value }];
+const code = (value: string): Inline => ({ type: 'inlineCode', value });
 const node: MarkmapNode = {
   id: 'n',
   type: 'listItem',
@@ -55,6 +56,12 @@ const lines = (content: Inline[], wrapWidth: number) => {
 
 const links = (url: string) =>
   layout([{ type: 'link', url, children: text('ab') }]).primitives.filter((p) => p.kind === 'link');
+
+/** The line, x and width of each inline code background. */
+const codeBoxes = (content: Inline[], wrapWidth: number) =>
+  layout(content, { wrapWidth })
+    .primitives.filter((p) => p.kind === 'rect')
+    .map((p) => [Math.floor(p.y / font.lineHeight), p.x, p.w]);
 
 describe('approximateMeasurer', () => {
   it('scales with font size and weight', () => {
@@ -170,6 +177,28 @@ describe('layoutText', () => {
     ]);
     expect(width).toBe(44);
     expect(primitives[0]).toMatchObject({ kind: 'rect', x: 10, w: 24, fill: 'var(--mm-code-bg)' });
+  });
+
+  it('wraps the opening padding of inline code together with its text', () => {
+    expect(codeBoxes([...text('中文'), code('code')], 50)).toEqual([[1, 0, 44]]);
+    expect(codeBoxes([...text('aaa '), code('测试')], 45)).toEqual([[1, 0, 24]]);
+    expect(codeBoxes([...text('aaaa '), code(' ')], 55)).toEqual([[1, 0, 14]]);
+  });
+
+  it('keeps the padding of inline code on its first and last characters when breaking it', () => {
+    expect(codeBoxes([code('abcde')], 30)).toEqual([
+      [0, 0, 22],
+      [1, 0, 20],
+      [2, 0, 12],
+    ]);
+    expect(codeBoxes([...text('aa'), code('bc')], 20)).toEqual([
+      [1, 0, 12],
+      [2, 0, 12],
+    ]);
+  });
+
+  it('wraps after inline code that ends with a space', () => {
+    expect(lines([code('a '), ...text('world')], 60)).toEqual(['a ', 'world']);
   });
 
   it('decorates spans across lines and nested styles', () => {
@@ -289,6 +318,28 @@ describe('layoutText', () => {
         ['zation', 0, 34],
       ],
     });
+  });
+
+  it('breaks after an atom that follows opening padding', () => {
+    const plugin: ContentPlugin = {
+      name: 'padded',
+      styles: { strong: () => ({ decoration: { padding: 2 } }) },
+      atoms: {
+        footnoteReference: {
+          measure: () => ({ width: 80, height: 10, baseline: 10 }),
+          render: () => [],
+        },
+      },
+    };
+    const children: Inline[] = [
+      { type: 'footnoteReference', identifier: 'x' },
+      ...text(':explanation'),
+    ];
+    const { runs } = layout([{ type: 'strong', children }], {
+      plugins: [...defaultContentPlugins, plugin],
+      wrapWidth: 150,
+    });
+    expect(runs.map((r) => r.text)).toEqual([':explanation']);
   });
 
   it('adds a checkbox for task items', () => {

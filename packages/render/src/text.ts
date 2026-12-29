@@ -50,7 +50,7 @@ interface ItemBase {
 type Item =
   | (ItemBase & { kind: 'text'; text: string })
   /** Padding inside a decorated span. */
-  | (ItemBase & { kind: 'pad' })
+  | (ItemBase & { kind: 'pad'; side: 'start' | 'end' })
   | (ItemBase & { kind: 'atom'; inline: Inline; renderer: AtomRenderer; size: AtomSize })
   | (ItemBase & { kind: 'newline' });
 
@@ -134,10 +134,11 @@ function flatten(
         };
         const innerSpans = span ? [...spans, span] : spans;
         const padding = decoration?.padding ?? 0;
-        if (padding) items.push({ kind: 'pad', style: inner, spans: innerSpans, width: padding });
+        const pad = { kind: 'pad', style: inner, spans: innerSpans, width: padding } as const;
+        if (padding) items.push({ ...pad, side: 'start' });
         if ('value' in node) text(node.value, inner, innerSpans);
         else if ('children' in node) visit(node.children as Inline[], inner, innerSpans);
-        if (padding) items.push({ kind: 'pad', style: inner, spans: innerSpans, width: padding });
+        if (padding) items.push({ ...pad, side: 'end' });
       } else if (node.type === 'image') text(node.alt ?? '', style, spans);
       else if ('value' in node) text(node.value, style, spans);
       else if ('children' in node) visit(node.children as Inline[], style, spans);
@@ -155,10 +156,16 @@ const NO_BREAK_SPACE = /^[\u00a0\u2007\u202f]/;
 /** Characters that must not start a line. */
 const NO_BREAK_BEFORE = /^[\p{Pe}\p{Pf}\p{Po}、。，！？\u00a0\u2007\u202f]/u;
 
+function addItem(unit: Unit, item: Item) {
+  unit.items.push(item);
+  unit.width += item.width;
+}
+
 /** Group items into unbreakable units, using word boundaries and CJK rules. */
 function toUnits(items: Item[], ctx: InlineContext): Unit[] {
   const units: Unit[] = [];
   let current: Unit | undefined;
+  let startPads: Item[] = [];
   let prevSpace = true;
   let prevAtom = false;
   let prevText = '';
@@ -166,6 +173,10 @@ function toUnits(items: Item[], ctx: InlineContext): Unit[] {
     current = { items: [], width: 0, space, newline: false };
     units.push(current);
     return current;
+  };
+  const addStartPads = (unit: Unit) => {
+    for (const pad of startPads) addItem(unit, pad);
+    startPads = [];
   };
 
   for (const item of items) {
@@ -177,18 +188,22 @@ function toUnits(items: Item[], ctx: InlineContext): Unit[] {
       continue;
     }
     if (item.kind === 'atom') {
-      start(false).items.push(item);
-      current!.width = item.width;
+      const unit = start(false);
+      addStartPads(unit);
+      addItem(unit, item);
       prevSpace = false;
       prevAtom = true;
       continue;
     }
     if (item.kind === 'pad') {
-      const unit = !current || current.space || prevSpace || prevAtom ? start(false) : current;
-      unit.items.push(item);
-      unit.width += item.width;
-      prevSpace = false;
-      prevAtom = false;
+      if (item.side === 'start') {
+        startPads.push(item);
+        continue;
+      }
+      const unit = !current || startPads.length ? start(false) : current;
+      addStartPads(unit);
+      addItem(unit, item);
+      unit.space = false;
       continue;
     }
     for (const { segment } of segmenter.segment(item.text)) {
@@ -202,7 +217,9 @@ function toUnits(items: Item[], ctx: InlineContext): Unit[] {
           CJK.test(prevText.at(-1) ?? '')) &&
           !NO_BREAK_BEFORE.test(segment));
       const value = blank ? ' ' : replaceInvalidXmlChars(segment);
-      const unit = !current || breakable || current.space ? start(space) : current;
+      const unit =
+        !current || breakable || current.space ? start(space && !startPads.length) : current;
+      addStartPads(unit);
       const width = ctx.measurer.measure(value, item.style.font);
       const last = unit.items.at(-1);
       if (last?.kind === 'text' && last.style === item.style && last.spans === item.spans) {
@@ -218,22 +235,25 @@ function toUnits(items: Item[], ctx: InlineContext): Unit[] {
   return units;
 }
 
-/** Break a unit wider than the line into grapheme-sized units. */
+/** Break a unit wider than the line into grapheme-sized units, each with its padding. */
 function splitUnit(unit: Unit, ctx: InlineContext): Unit[] {
   const result: Unit[] = [];
+  let afterStartPad = false;
+  const add = (item: Item) => {
+    const side = item.kind === 'pad' ? item.side : undefined;
+    if (!result.length || !(afterStartPad || side === 'end'))
+      result.push({ items: [], width: 0, space: false, newline: false });
+    addItem(result.at(-1)!, item);
+    afterStartPad = side === 'start';
+  };
   for (const item of unit.items) {
     if (item.kind !== 'text') {
-      result.push({ items: [item], width: item.width, space: false, newline: false });
+      add(item);
       continue;
     }
     for (const { segment } of graphemes.segment(item.text)) {
       const width = ctx.measurer.measure(segment, item.style.font);
-      result.push({
-        items: [{ ...item, text: segment, width }],
-        width,
-        space: false,
-        newline: false,
-      });
+      add({ ...item, text: segment, width });
     }
   }
   return result;
@@ -259,10 +279,15 @@ function breakLines(units: Unit[], wrapWidth: number, ctx: InlineContext): Line[
     }
     if (unit.space && !line.length) return;
     // Too wide with its punctuation: break after the atom before splitting any text.
-    const [first, ...rest] = unit.items;
-    if (wrapWidth > 0 && unit.width > wrapWidth && first?.kind === 'atom' && rest.length) {
-      push({ ...unit, items: [first], width: first.width });
-      push({ ...unit, items: rest, width: unit.width - first.width });
+    const atom = unit.items.findIndex((item) => item.kind === 'atom');
+    const rest = unit.items.findIndex(
+      (item, i) => i > atom && !(item.kind === 'pad' && item.side === 'end'),
+    );
+    if (wrapWidth > 0 && unit.width > wrapWidth && atom >= 0 && rest > 0) {
+      const head = unit.items.slice(0, rest);
+      const width = head.reduce((sum, item) => sum + item.width, 0);
+      push({ ...unit, items: head, width });
+      push({ ...unit, items: unit.items.slice(rest), width: unit.width - width });
       return;
     }
     if (wrapWidth > 0 && !unit.space && line.length && lineWidth + unit.width > wrapWidth) {
