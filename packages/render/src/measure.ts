@@ -62,10 +62,13 @@ export function createCanvasMeasurer(ctx?: Context2D): Measurer {
 }
 
 function createContext(): Context2D {
+  // Firefox measures the macOS system font too narrow in an OffscreenCanvas, so labels
+  // overlap. A canvas element is right at 1x and a little too wide on Retina screens, which
+  // only loosens the gaps. Once the first bug is fixed, prefer OffscreenCanvas again.
+  // https://bugzilla.mozilla.org/show_bug.cgi?id=2020917
+  // https://bugzilla.mozilla.org/show_bug.cgi?id=2102855
   const canvas =
-    typeof OffscreenCanvas === 'undefined'
-      ? document.createElement('canvas')
-      : new OffscreenCanvas(1, 1);
+    typeof document === 'undefined' ? new OffscreenCanvas(1, 1) : document.createElement('canvas');
   const context = canvas.getContext('2d');
   if (!context) throw new Error('Canvas 2D is not available');
   return context as Context2D;
