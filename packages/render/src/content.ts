@@ -8,13 +8,16 @@ export function sanitizeUrl(url: string): string | undefined {
   return SAFE_URL.test(trimmed) ? trimmed : undefined;
 }
 
-/** Bold, italic, inline code, links, strikethrough, highlight and task checkboxes. */
+/** Bold, italic, inline code, links, strikethrough, highlight, list numbers and task checkboxes. */
 export const basicContent: ContentPlugin = {
   name: 'basic',
   transform(content, node) {
-    const { checked } = node.data;
-    if (typeof checked !== 'boolean') return content;
-    return [{ type: 'checkbox', checked } satisfies Checkbox, ...content] as Inline[];
+    const { checked, listIndex } = node.data;
+    const before: Inline[] = [];
+    // The no-break space keeps the number on the line of the first word.
+    if (typeof listIndex === 'number') before.push({ type: 'text', value: `${listIndex}.\u00a0` });
+    if (typeof checked === 'boolean') before.push({ type: 'checkbox', checked } satisfies Checkbox);
+    return before.length ? [...before, ...content] : content;
   },
   styles: {
     strong: () => ({ font: { weight: 700 } }),

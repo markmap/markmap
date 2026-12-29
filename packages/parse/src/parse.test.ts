@@ -72,6 +72,19 @@ describe('parse', () => {
     ]);
   });
 
+  it('numbers ordered list items from the first number, as HTML does', () => {
+    const { root } = parse('7. a\n7. b\n\n   0) c\n\n- d');
+    const numbers = new Map<string, unknown>();
+    walkTree(root, (node) => void numbers.set(toPlainText(node.content), node.data.listIndex));
+    expect(Object.fromEntries(numbers)).toEqual({ '': undefined, a: 7, b: 8, c: 0, d: undefined });
+  });
+
+  it('keeps ids stable when list items are renumbered', () => {
+    expect(idsByLabel(parse('1. a\n2. b').root).get('b')).toBe(
+      idsByLabel(parse('1. new\n2. a\n3. b').root).get('b'),
+    );
+  });
+
   it('records source ranges', () => {
     const md = '# A\n\n- item\n';
     const { root } = parse(md);

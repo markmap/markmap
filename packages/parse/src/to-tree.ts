@@ -67,15 +67,19 @@ function addBlock(parent: MarkmapNode, block: RootContent) {
 }
 
 function addList(parent: MarkmapNode, list: List) {
-  for (const item of list.children) parent.children.push(fromListItem(item, list));
+  list.children.forEach((item, i) => parent.children.push(fromListItem(item, list, i)));
 }
 
-function fromListItem(item: ListItem, list: List): MarkmapNode {
+function fromListItem(item: ListItem, list: List, index: number): MarkmapNode {
   const [first, ...rest] = item.children;
   // `- # Title` uses the heading as the label too.
   const hasLabel = first?.type === 'paragraph' || first?.type === 'heading';
   const node = createNode('listItem', hasLabel ? first.children : [], item);
-  if (list.ordered) node.data.ordered = true;
+  if (list.ordered) {
+    node.data.ordered = true;
+    // Only the first number in the source counts, as in HTML.
+    node.data.listIndex = (list.start ?? 1) + index;
+  }
   if (item.checked != null) node.data.checked = item.checked;
   for (const block of hasLabel ? rest : item.children) addBlock(node, block);
   return node;

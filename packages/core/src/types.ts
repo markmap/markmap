@@ -18,7 +18,7 @@ export interface MarkmapNode {
   type: 'heading' | 'listItem' | (string & {});
   content: Inline[];
   notes: Note[];
-  /** Plugin data such as fold, checked, color or icon. */
+  /** Plugin data such as fold, checked, listIndex, color or icon. */
   data: Record<string, unknown>;
   /** Source offsets, for click-to-source and graph-to-Markdown editing. */
   position?: { start: number; end: number };
