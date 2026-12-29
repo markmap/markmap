@@ -177,6 +177,28 @@ describe('note popover', () => {
     expect(document.querySelector('.markmap-popover')).toBeNull();
   });
 
+  it.each([
+    ['removed', (mm: Markmap) => mm.setTree(parse('# R\n\n- plain').root)],
+    ['hidden', (mm: Markmap) => mm.foldAll()],
+  ])('ignores a popover whose node was %s while it loaded', async (_, change) => {
+    const mm = create();
+    const opening = mm.openNotes(mm.result!.layout.nodes[1].node.id);
+    change(mm);
+    await opening;
+    expect(document.querySelector('.markmap-popover')).toBeNull();
+  });
+
+  it('shows the latest notes when they change while the popover loads', async () => {
+    const mm = create();
+    const { id } = mm.result!.layout.nodes[1].node;
+    const opening = mm.openNotes(id);
+    mm.setTree(parse(md.replace('A note', 'An edited note')).root);
+    expect(mm.result!.layout.nodes[1].node.id).toBe(id);
+    await opening;
+    expect(document.querySelector('.markmap-popover')!.textContent).toContain('An edited note');
+    mm.closeNotes();
+  });
+
   it('follows the direction of the map', async () => {
     const mm = create();
     const id = mm.result!.layout.nodes[1].node.id;

@@ -655,6 +655,8 @@ export class Markmap {
       highlight: this.options.highlight,
     });
     if (request !== this.popoverRequest) return;
+    // The node may have changed or gone away while its notes loaded.
+    if (this.current?.layout.byId.get(id)?.node !== item.node) return this.openNotes(id);
     const popover = new Popover(
       this.element.ownerDocument,
       html,
