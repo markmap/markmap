@@ -150,8 +150,10 @@ function flatten(
 const segmenter = new Intl.Segmenter(undefined, { granularity: 'word' });
 const graphemes = new Intl.Segmenter(undefined, { granularity: 'grapheme' });
 const CJK = /[⺀-鿿가-힣豈-﫿＀-￯]/u;
+/** No-break spaces, which keep the text on both sides on the same line. */
+const NO_BREAK_SPACE = /^[\u00a0\u2007\u202f]/;
 /** Characters that must not start a line. */
-const NO_BREAK_BEFORE = /^[\p{Pe}\p{Pf}\p{Po}、。，！？]/u;
+const NO_BREAK_BEFORE = /^[\p{Pe}\p{Pf}\p{Po}、。，！？\u00a0\u2007\u202f]/u;
 
 /** Group items into unbreakable units, using word boundaries and CJK rules. */
 function toUnits(items: Item[], ctx: InlineContext): Unit[] {
@@ -190,13 +192,16 @@ function toUnits(items: Item[], ctx: InlineContext): Unit[] {
       continue;
     }
     for (const { segment } of segmenter.segment(item.text)) {
-      const space = /^\s+$/.test(segment);
+      const blank = /^\s+$/.test(segment);
+      const space = blank && !NO_BREAK_SPACE.test(segment);
       const breakable =
         space ||
         prevSpace ||
-        ((prevAtom || CJK.test(segment[0]) || CJK.test(prevText.at(-1) ?? '')) &&
+        ((prevAtom ||
+          (CJK.test(segment[0]) && !NO_BREAK_SPACE.test(prevText)) ||
+          CJK.test(prevText.at(-1) ?? '')) &&
           !NO_BREAK_BEFORE.test(segment));
-      const value = space ? ' ' : replaceInvalidXmlChars(segment);
+      const value = blank ? ' ' : replaceInvalidXmlChars(segment);
       const unit = !current || breakable || current.space ? start(space) : current;
       const width = ctx.measurer.measure(value, item.style.font);
       const last = unit.items.at(-1);
