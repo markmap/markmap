@@ -96,6 +96,13 @@ describe('layoutText', () => {
     expect(layout(text('aaa bbb ccc'), { wrapWidth: 70 }).width).toBe(70);
   });
 
+  it('does not wrap at no-break spaces', () => {
+    expect(lines(text('aaa 10\u00a0km'), 70)).toEqual(['aaa', '10 km']);
+    expect(lines(text('aaa 第\u00a0章'), 60)).toEqual(['aaa', '第 章']);
+    // An ordinary space next to one still wraps.
+    expect(lines(text('aaa\u00a0 bbb'), 50)).toEqual(['aaa ', 'bbb']);
+  });
+
   it('measures the replacement for characters XML forbids', () => {
     // Canvas measures a backspace as 0px, but U+FFFD is drawn in its place.
     const measurer: Measurer = { measure: (t) => t.replaceAll('\b', '').length * 10 };
