@@ -144,6 +144,8 @@ markmap:
   - Tests
 ```
 
+To color chosen branches instead, see [Magic comments](magic-comments.md#color).
+
 ## Dark mode
 
 Each theme has a dark set of colors. `colorScheme` picks `light`, `dark`, or `auto`, which follows the reader's system. The default is `light`, so a map never turns dark on a light page by surprise. On this website, a map follows the site unless its document says otherwise.

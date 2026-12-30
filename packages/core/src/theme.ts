@@ -12,6 +12,11 @@ export interface NodeContext {
   depth: number;
   /** Ids from the root to this node, both included. Ids are stable, so themes can hash them for colors. */
   path: readonly string[];
+  /**
+   * Color set in the document for this node or its closest ancestor that has one, such as
+   * by `<!-- markmap: color=red -->`. Themes may ignore it.
+   */
+  color?: Paint;
   hasChildren: boolean;
   folded: boolean;
   /** The way the node grows away from its parent, from the layout. */

@@ -177,6 +177,21 @@ describe('markmap options and directives', () => {
     expect(a.children[1].content).toEqual([{ type: 'text', value: 'b' }]);
   });
 
+  it.each([
+    ['color=red', { color: 'red' }],
+    ['fold color=#2980b9', { fold: true, color: '#2980b9' }],
+    ['color="rgb(41 128 185)" foldAll', { foldAll: true, color: 'rgb(41 128 185)' }],
+    ["color='var(--brand, red)'", { color: 'var(--brand, red)' }],
+    ['color="fold"', { color: 'fold' }],
+    ['color', {}],
+    ['color=""', {}],
+    ['other="fold foldAll"', {}],
+  ])('reads `%s`', (directives, data) => {
+    const { root } = parse(`- a <!-- markmap: ${directives} -->\n- b`);
+    expect(root.children[0].data).toEqual(data);
+    expect(root.children[0].content).toEqual([{ type: 'text', value: 'a' }]);
+  });
+
   it('drops raw HTML from labels but keeps the text inside', () => {
     const { root } = parse('- a <b>bold</b> c');
     expect(toPlainText(root.children[0].content)).toBe('a bold c');

@@ -31,7 +31,7 @@ To add maps to your own pages and tools, read on.
 - **Layouts:** `tree`, `two-sided` and `org-chart`.
 - **Large maps:** an SVG renderer for most maps and a canvas renderer for very large ones.
 - **Export:** save a map as SVG or PNG, in the browser or in Node.
-- **Options in the document:** set them in frontmatter, and fold a node with `<!-- markmap: fold -->`.
+- **Options in the document:** set them in frontmatter, and fold or color a branch with `<!-- markmap: fold color=red -->`.
 
 ```markdown
 ---

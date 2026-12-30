@@ -72,6 +72,49 @@ describe('cards theme', () => {
   });
 });
 
+describe('colors set on nodes', () => {
+  const source = [
+    '- a',
+    '  - b <!-- markmap: color=red -->',
+    '    - c',
+    '    - d <!-- markmap: color="var(--brand, blue)" -->',
+    '      - e',
+    '    - f <!-- markmap: color="red;}" -->',
+  ].join('\n');
+  const { root } = parse(source, {});
+  const [a] = root.children;
+  const [b] = a.children;
+  const [c, d, f] = b.children;
+  const [e] = d.children;
+  const strokes = (theme: Theme, id: string) => {
+    const { primitives } = renderTree(root, { measurer: approximateMeasurer, theme });
+    return ['edge', 'node'].map((kind) => {
+      const g = group(primitives, `${kind}:${id}`);
+      const shape = g?.kind === 'group' ? g.children[0] : undefined;
+      return shape && 'stroke' in shape ? shape.stroke : undefined;
+    });
+  };
+
+  it.each([classicTheme, cardsTheme])('apply to descendants in $name', (theme) => {
+    // They win over the theme's own color options.
+    const configured = theme.configure!({ color: ['green'], colorDepth: 1 });
+    const branch = 'var(--mm-branch-0)';
+    expect(strokes(configured, a.id)).toEqual([branch, branch]);
+    for (const node of [b, c]) expect(strokes(configured, node.id)).toEqual(['red', 'red']);
+    for (const node of [d, e]) {
+      expect(strokes(configured, node.id)).toEqual(['var(--brand, blue)', 'var(--brand, blue)']);
+    }
+  });
+
+  it('are ignored when unsafe', () => {
+    expect(strokes(classicTheme, f.id)).toEqual(['red', 'red']);
+  });
+
+  it('are ignored by the minimal theme', () => {
+    expect(strokes(minimalTheme, b.id)[0]).toBe('var(--mm-edge)');
+  });
+});
+
 describe('text alignment', () => {
   const long =
     '# Root\n\n- first branch\n- second branch\n- a label long enough to wrap onto lines';
