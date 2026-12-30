@@ -66,6 +66,19 @@ describe('notesToHtml', () => {
     expect(await notesToHtml(b.notes)).toBe('<p>Footnote.</p>');
   });
 
+  it.each(['1', 'é'])('links footnote %s and its references to each other', async (name) => {
+    document.body.innerHTML = await notesToHtml(
+      notesOf(`# R\n\n## A\n\nOne[^${name}] and two[^${name}].\n\n[^${name}]: Note.`),
+    );
+    const [one, two, backToOne, backToTwo] = document.querySelectorAll('a');
+    const { id } = document.querySelector('li')!;
+    expect(one.getAttribute('href')).toBe(`#${id}`);
+    expect(two.getAttribute('href')).toBe(`#${id}`);
+    expect(backToOne.getAttribute('href')).toBe(`#${one.id}`);
+    expect(backToTwo.getAttribute('href')).toBe(`#${two.id}`);
+    expect(document.querySelector('[target]')).toBeNull();
+  });
+
   it('opens links in a new tab and drops unsafe URLs', async () => {
     const html = await notesToHtml(
       notesOf('- a\n\n  [ok](https://x.y) [bad](javascript:alert(1))'),
@@ -122,6 +135,18 @@ describe('code highlighting', () => {
     expect(html).toBe('<p>text</p><svg data-ok="1"></svg>');
   });
 });
+
+/** Click a link and return whether the browser would follow it. */
+function follow(link: Element) {
+  let followed = false;
+  const stop = (event: Event) => {
+    followed = !event.defaultPrevented;
+    event.preventDefault();
+  };
+  document.addEventListener('click', stop, { once: true });
+  link.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }));
+  return followed;
+}
 
 describe('note popover', () => {
   const md = '# R\n\n- with notes\n\n  A note with [a link](https://x.y).\n\n- plain';
@@ -207,6 +232,26 @@ describe('note popover', () => {
     mm.setOptions({ direction: 'rtl' });
     await mm.openNotes(id);
     expect(document.querySelector<HTMLElement>('.markmap-popover')!.dir).toBe('rtl');
+    mm.closeNotes();
+  });
+
+  it('jumps between a footnote and its reference inside the popover', async () => {
+    const root = parse('# R\n\n- a\n\n  Text[^1] and [a link](#top).\n\n[^1]: Note.').root;
+    const mm = Markmap.create(createSvg(), root, { measurer: approximateMeasurer });
+    await mm.openNotes(mm.result!.layout.nodes[1].node.id);
+    const popover = document.querySelector('.markmap-popover')!;
+    const scrolled: unknown[][] = [];
+    for (const el of popover.querySelectorAll('*'))
+      el.scrollIntoView = (to) => scrolled.push([el, to]);
+
+    const [ref, plain, back] = popover.querySelectorAll('a');
+    expect(follow(ref)).toBe(false);
+    expect(scrolled).toEqual([[popover.querySelector('li'), { block: 'start' }]]);
+    expect(follow(back)).toBe(false);
+    expect(scrolled.at(-1)![0]).toBe(ref);
+    expect(follow(plain)).toBe(true);
+    expect(scrolled).toHaveLength(2);
+    expect(mm.openNoteId).toBeDefined();
     mm.closeNotes();
   });
 

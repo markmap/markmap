@@ -49,6 +49,12 @@ export async function notesToHtml(
   }) as HastRoot;
   const clean = sanitize(hast, schema) as HastRoot;
   for (const link of walkElements(clean, 'a')) {
+    const { dataFootnoteRef, dataFootnoteBackref, href } = link.properties;
+    if (dataFootnoteRef != null || dataFootnoteBackref != null) {
+      // These stay in the popover. Sanitizing prefixed the ids, but not the links to them.
+      link.properties.href = `#${schema.clobberPrefix}${String(href).slice(1)}`;
+      continue;
+    }
     link.properties.target = '_blank';
     link.properties.rel = ['noopener', 'noreferrer'];
   }
