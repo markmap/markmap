@@ -37,6 +37,7 @@
     "@markmap/render": "workspace:*"
   },
   "devDependencies": {
+    "@markmap/node-utils": "workspace:*",
     "@markmap/parse": "workspace:*",
     "@markmap/plugin-math": "workspace:*",
     "@markmap/view": "workspace:*",

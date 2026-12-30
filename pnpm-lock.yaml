@@ -215,6 +215,9 @@ importers:
         specifier: workspace:*
         version: link:../render
     devDependencies:
+      '@markmap/node-utils':
+        specifier: workspace:*
+        version: link:../node-utils
       '@markmap/parse':
         specifier: workspace:*
         version: link:../parse
@@ -252,6 +255,9 @@ importers:
         specifier: workspace:*
         version: link:../render
     devDependencies:
+      '@markmap/node-utils':
+        specifier: workspace:*
+        version: link:../node-utils
       '@types/mdast':
         specifier: ^4.0.4
         version: 4.0.4
@@ -290,6 +296,8 @@ importers:
       happy-dom:
         specifier: ^21.0.4
         version: 21.0.4
+
+  packages/node-utils: {}
 
   packages/page:
     devDependencies:

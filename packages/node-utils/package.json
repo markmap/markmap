@@ -1,0 +1,20 @@
+{
+  "name": "@markmap/node-utils",
+  "version": "1.2.2",
+  "private": true,
+  "description": "Node helpers shared by Markmap packages and bundled into them",
+  "license": "MIT",
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "scripts": {
+    "clean": "rm -rf dist tsconfig.tsbuildinfo",
+    "build:types": "tsc -b",
+    "build:js": "vite build"
+  }
+}

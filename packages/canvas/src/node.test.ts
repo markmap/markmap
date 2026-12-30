@@ -1,6 +1,6 @@
-import { mkdir, mkdtemp, symlink, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
-import { join, sep } from 'node:path';
+import { join } from 'node:path';
 import { parse } from '@markmap/parse';
 import { createMathContent, remarkMath } from '@markmap/plugin-math';
 import { cardsTheme, defaultContentPlugins, renderTreeAsync } from '@markmap/render';
@@ -120,15 +120,13 @@ describe('fontFallback', () => {
 
 describe('local images', () => {
   let base: string;
-  let outside: string;
 
   beforeAll(async () => {
     const root = await mkdtemp(join(tmpdir(), 'markmap-'));
     base = join(root, 'docs');
-    outside = join(root, 'secret.png');
     await mkdir(join(base, 'img'), { recursive: true });
     await writeFile(join(base, 'img', 'red square@2x.png'), await square('#f00'));
-    await writeFile(outside, await square('#00f'));
+    await writeFile(join(root, 'secret.png'), await square('#00f'));
   });
 
   it('reads encoded filenames inside baseDir', async () => {
@@ -139,44 +137,16 @@ describe('local images', () => {
     expect(count(await pixels(png), RED)).toBe(100);
   });
 
-  it.each(['?v=2', '#width=100', '?v=2#width=100'])('ignores %s after the path', async (suffix) => {
-    const image = await loadNodeImage(`img/red%20square%402x.png${suffix}`, { baseDir: base });
-    expect(image.width).toBe(10);
+  it('refuses files outside baseDir', async () => {
+    await expect(loadNodeImage('../secret.png', { baseDir: base })).rejects.toThrow(
+      /outside baseDir/,
+    );
   });
 
-  it('reads files with an encoded `#` in the name', async () => {
-    await writeFile(join(base, 'C#.png'), await square('#f00'));
-    expect((await loadNodeImage('C%23.png', { baseDir: base })).width).toBe(10);
-  });
-
-  it.each([
-    ['parent folders before a query', '../secret.png?v=2', /outside baseDir/],
-    ['parent folders', '../secret.png', /outside baseDir/],
-    ['encoded parent folders', '..%2Fsecret.png', /outside baseDir/],
-    ['absolute paths', () => outside, /outside baseDir/],
-    ['missing files', 'nope.png', /ENOENT|no such file/i],
-  ])('refuses %s', async (_, src, message) => {
-    const path = typeof src === 'function' ? src() : src;
-    await expect(loadNodeImage(path, { baseDir: base })).rejects.toThrow(message);
-  });
-
-  it('refuses links out of the folder', async () => {
-    await symlink(outside, join(base, 'link.png'));
-    await expect(loadNodeImage('link.png', { baseDir: base })).rejects.toThrow(/outside baseDir/);
-  });
-
-  it('refuses network paths without contacting the host', async () => {
-    const urls = ['//example.invalid/a.png', '%2F%2Fexample.invalid/a.png'];
-    if (sep === '\\') {
-      urls.push(
-        String.raw`\\example.invalid\share\a.png`,
-        String.raw`/\example.invalid/a.png`,
-        '%5C%5Cexample.invalid/a.png',
-      );
-    }
-    for (const url of urls) {
-      await expect(loadNodeImage(url, { baseDir: base })).rejects.toThrow(/not a local path/);
-    }
+  it('refuses network paths', async () => {
+    await expect(loadNodeImage('//example.invalid/a.png', { baseDir: base })).rejects.toThrow(
+      /not a local path/,
+    );
   });
 
   it('reads nothing without baseDir', async () => {

@@ -27,6 +27,7 @@ The tree is plain data, so it can be stored or sent anywhere. Primitives are a s
 | `@markmap/autoloader`  | One script that renders maps on any page            |
 | `@markmap/page`        | One offline HTML file, in Node or a browser         |
 | `@markmap/cli`         | The `markmap` command                               |
+| `@markmap/node-utils`  | Private Node helpers, bundled into other packages   |
 
 `core`, `parse` and `render` need no DOM.
 

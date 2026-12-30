@@ -5,6 +5,7 @@ import { basename, dirname, extname, join, parse as parsePath, resolve } from 'n
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 import { type MarkmapNode, toPlainText } from '@markmap/core';
+import { localPath } from '@markmap/node-utils';
 import { createPage, remarkReplaceImages, walk } from '@markmap/page';
 import { parse, type ParseResult } from '@markmap/parse';
 import { mathContent, remarkMath } from '@markmap/plugin-math';
@@ -18,7 +19,7 @@ import {
   toSVGString,
 } from '@markmap/render';
 import type { Image, Nodes } from 'mdast';
-import { inlineImages, localPath } from './inline-images';
+import { inlineImages } from './inline-images';
 import { toOpml } from './opml';
 
 const USAGE = `Usage: markmap [options] <file.md>

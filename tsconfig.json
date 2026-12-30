@@ -2,6 +2,7 @@
   "files": [],
   "references": [
     { "path": "./packages/core" },
+    { "path": "./packages/node-utils" },
     { "path": "./packages/parse" },
     { "path": "./packages/render" },
     { "path": "./packages/view" },
