@@ -350,6 +350,22 @@ describe('layoutText', () => {
     expect(result.runs[0].x).toBeGreaterThan(8);
     expect(result.primitives.some((p) => p.kind === 'path')).toBe(true);
   });
+
+  it('shows the number of ordered list items, on the line of the first word', () => {
+    const item = { ...node, content: text('internationalization'), data: { listIndex: 2 } };
+    const ctx = { theme, measurer: mono, node: item };
+    const content = transformContent(defaultContentPlugins, ctx);
+    expect(layout(content).runs.map((r) => r.text)).toEqual(['2. internationalization']);
+    const [first] = layout(content, { wrapWidth: 150 }).runs;
+    expect(first.text).toMatch(/^2\. inter/);
+  });
+
+  it('puts the number before the checkbox', () => {
+    const task = { ...node, content: text('todo'), data: { checked: false, listIndex: 1 } };
+    const ctx = { theme, measurer: mono, node: task };
+    const content = transformContent(defaultContentPlugins, ctx);
+    expect(content.map((c) => c.type)).toEqual(['text', 'checkbox', 'text']);
+  });
 });
 
 describe('sanitizeUrl', () => {

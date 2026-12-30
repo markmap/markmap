@@ -30,6 +30,7 @@ A label can hold:
 | `==highlight==`            | Highlight                                          |
 | `` `code` ``               | Inline code                                        |
 | `[text](url)`              | A link                                             |
+| `1. first`, `2. second`    | The item's number                                  |
 | `- [x] done`, `- [ ] open` | A task list checkbox                               |
 | `![alt](url)`              | An image                                           |
 | `one<br>two`               | A line break                                       |
