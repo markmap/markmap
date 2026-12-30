@@ -31,7 +31,7 @@ The easiest way to try it is the 👉 [editor](/editor). You can also use it in:
 - [Writing maps](guide/writing.md): what becomes a branch, a note, or part of a label
 - [Themes and layouts](guide/themes-and-layouts.md): the looks and shapes a map can take
 - [Options](guide/options.md): settings you can keep in the document itself
-- [Magic comments](guide/magic-comments.md): fold chosen branches
+- [Magic comments](guide/magic-comments.md): fold or color chosen branches
 
 ## Add maps to your own pages
 

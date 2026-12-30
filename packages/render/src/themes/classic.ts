@@ -52,7 +52,7 @@ export function createClassicTheme(options: ClassicThemeOptions = {}): Theme {
       minHeight: 16,
       textAlign: (ctx) => alignFor(ctx.direction),
       render(_node, box, ctx) {
-        const color = colorOf(ctx.path);
+        const color = ctx.color ?? colorOf(ctx.path);
         const width = lineWidth(ctx.depth);
         const y = box.height + width / 2;
         // The fold toggle sits where the children go: the outer end of the underline,
@@ -94,7 +94,7 @@ export function createClassicTheme(options: ClassicThemeOptions = {}): Theme {
         {
           kind: 'path',
           d: sCurve(from, to),
-          stroke: colorOf(ctx.node.path),
+          stroke: ctx.node.color ?? colorOf(ctx.node.path),
           strokeWidth: lineWidth(ctx.node.depth),
         },
       ],

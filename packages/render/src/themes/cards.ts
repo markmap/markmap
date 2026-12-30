@@ -52,7 +52,7 @@ export function createCardsTheme(options: CardsThemeOptions = {}): Theme {
         transform: scaleAround(0.6 + 0.4 * presence, box.width / 2, box.height / 2),
       }),
       render(_node, box, ctx) {
-        const color = colorOf(ctx.path);
+        const color = ctx.color ?? colorOf(ctx.path);
         const card = {
           kind: 'rect' as const,
           x: 0,
@@ -88,7 +88,12 @@ export function createCardsTheme(options: CardsThemeOptions = {}): Theme {
     },
     edge: {
       render: (from, to, ctx) => [
-        { kind: 'path', d: sCurve(from, to), stroke: colorOf(ctx.node.path), strokeWidth: 1.5 },
+        {
+          kind: 'path',
+          d: sCurve(from, to),
+          stroke: ctx.node.color ?? colorOf(ctx.node.path),
+          strokeWidth: 1.5,
+        },
       ],
     },
   };

@@ -7,6 +7,7 @@ import {
   type LayoutNode,
   type LayoutResult,
   expandRect,
+  isSafeCSSValue,
   type Matrix,
   multiply,
   type Point,
@@ -82,6 +83,22 @@ export function nodePaths(root: MarkmapNode): Map<string, readonly string[]> {
   return paths;
 }
 
+/**
+ * Colors set on nodes with `data.color`, passed down to descendants that set none.
+ * Unsafe values are ignored, as if they were not set.
+ */
+function nodeColors(root: MarkmapNode): Map<string, string> {
+  const colors = new Map<string, string>();
+  const visit = (node: MarkmapNode, inherited?: string) => {
+    const own = node.data.color;
+    const color = typeof own === 'string' && isSafeCSSValue(own) ? own : inherited;
+    if (color) colors.set(node.id, color);
+    for (const child of node.children) visit(child, color);
+  };
+  visit(root);
+  return colors;
+}
+
 /** Lay out a node's label. Alignment does not change the size. */
 function labelLayout(
   node: MarkmapNode,
@@ -121,6 +138,7 @@ export function measureTree(
   const [top, right, bottom, left] = theme.node.padding;
   const result = new Map<string, MeasuredNode>();
   const paths = nodePaths(root);
+  const colors = nodeColors(root);
   for (const node of visibleNodes(root, options.folded)) {
     const path = paths.get(node.id)!;
     const depth = path.length - 1;
@@ -128,6 +146,7 @@ export function measureTree(
     const ctx: MeasureContext = {
       depth,
       path,
+      color: colors.get(node.id),
       hasChildren: node.children.length > 0,
       folded: !!options.folded?.has(node.id),
     };
@@ -148,6 +167,7 @@ export function renderTree(root: MarkmapNode, options: RenderOptions): RenderRes
   const tasks: Promise<unknown>[] = [];
   const measured = measureTree(root, options, (task) => tasks.push(task));
   const paths = nodePaths(root);
+  const colors = nodeColors(root);
   const contexts = new Map<string, NodeContext>();
   const contextOf = (item: LayoutNode): NodeContext => {
     let ctx = contexts.get(item.node.id);
@@ -155,6 +175,7 @@ export function renderTree(root: MarkmapNode, options: RenderOptions): RenderRes
       ctx = {
         depth: item.depth,
         path: paths.get(item.node.id)!,
+        color: colors.get(item.node.id),
         hasChildren: item.node.children.length > 0,
         folded: item.folded,
         direction: item.direction,
