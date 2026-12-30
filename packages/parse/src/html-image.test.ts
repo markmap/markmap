@@ -20,6 +20,14 @@ describe('parseHtmlImage', () => {
     });
   });
 
+  it('reads uppercase PX sizes and attributes with underscores or colons', () => {
+    // CSS units are case-insensitive, and other tools write attributes such
+    // as `data_id` or `xml:lang` on the tags they emit.
+    expect(
+      parseHtmlImage('<img src="a.png" width="120PX" height="80Px" data_id="1" xml:lang="en">'),
+    ).toEqual({ src: 'a.png', alt: '', width: 120, height: 80 });
+  });
+
   it('decodes character references like a Markdown image does', () => {
     // WordPress and Jetpack write `&#038;` between the parameters of an image URL.
     const html =
