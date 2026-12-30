@@ -93,18 +93,19 @@ This writes `notes.html`, one file that works offline, and opens it. Use `--svg`
 
 ## Packages
 
-| Package                | What it does                       |
-| ---------------------- | ---------------------------------- |
-| `@markmap/parse`       | Markdown to a tree                 |
-| `@markmap/render`      | Layouts, themes and SVG output     |
-| `@markmap/view`        | The interactive map                |
-| `@markmap/canvas`      | Canvas renderer and PNG export     |
-| `@markmap/plugin-math` | Math with MathJax                  |
-| `@markmap/element`     | The `<markmap-view>` web component |
-| `@markmap/toolbar`     | Zoom and fold controls             |
-| `@markmap/autoloader`  | One script for any web page        |
-| `@markmap/page`        | One offline HTML file              |
-| `@markmap/cli`         | The `markmap` command              |
+| Package                | What it does                               | Version                                                                                                                                |
+| ---------------------- | ------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------- |
+| `@markmap/core`        | Types, tree utilities and plugin contracts | [![Open on npmx.dev](https://npmx.dev/api/registry/badge/version/@markmap/core)](https://npmx.dev/package/@markmap/core)               |
+| `@markmap/parse`       | Markdown to a tree                         | [![Open on npmx.dev](https://npmx.dev/api/registry/badge/version/@markmap/parse)](https://npmx.dev/package/@markmap/parse)             |
+| `@markmap/render`      | Layouts, themes and SVG output             | [![Open on npmx.dev](https://npmx.dev/api/registry/badge/version/@markmap/render)](https://npmx.dev/package/@markmap/render)           |
+| `@markmap/view`        | The interactive map                        | [![Open on npmx.dev](https://npmx.dev/api/registry/badge/version/@markmap/view)](https://npmx.dev/package/@markmap/view)               |
+| `@markmap/canvas`      | Canvas renderer and PNG export             | [![Open on npmx.dev](https://npmx.dev/api/registry/badge/version/@markmap/canvas)](https://npmx.dev/package/@markmap/canvas)           |
+| `@markmap/plugin-math` | Math with MathJax                          | [![Open on npmx.dev](https://npmx.dev/api/registry/badge/version/@markmap/plugin-math)](https://npmx.dev/package/@markmap/plugin-math) |
+| `@markmap/element`     | The `<markmap-view>` web component         | [![Open on npmx.dev](https://npmx.dev/api/registry/badge/version/@markmap/element)](https://npmx.dev/package/@markmap/element)         |
+| `@markmap/toolbar`     | Zoom and fold controls                     | [![Open on npmx.dev](https://npmx.dev/api/registry/badge/version/@markmap/toolbar)](https://npmx.dev/package/@markmap/toolbar)         |
+| `@markmap/autoloader`  | One script for any web page                | [![Open on npmx.dev](https://npmx.dev/api/registry/badge/version/@markmap/autoloader)](https://npmx.dev/package/@markmap/autoloader)   |
+| `@markmap/page`        | One offline HTML file                      | [![Open on npmx.dev](https://npmx.dev/api/registry/badge/version/@markmap/page)](https://npmx.dev/package/@markmap/page)               |
+| `@markmap/cli`         | The `markmap` command                      | [![Open on npmx.dev](https://npmx.dev/api/registry/badge/version/@markmap/cli)](https://npmx.dev/package/@markmap/cli)                 |
 
 ## Documentation
 
