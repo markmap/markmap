@@ -9,9 +9,30 @@ const isShown = (node: Nodes) => node.type !== 'break' && node.type !== 'html';
 
 /** Drop line breaks at the edges. Other raw HTML is dropped later, so look past it. */
 function trimBreaks(nodes: Nodes[]): Nodes[] {
-  const start = nodes.findIndex(isShown);
-  const end = nodes.findLastIndex(isShown);
-  return nodes.filter((node, i) => node.type !== 'break' || (i > start && i < end));
+  // Formatting wrappers do not themselves occupy a line.
+  const leaves: Nodes[] = [];
+  const collect = (node: Nodes) => {
+    if ('children' in node) node.children.forEach(collect);
+    else leaves.push(node);
+  };
+  nodes.forEach(collect);
+  const start = leaves.findIndex(isShown);
+  const end = leaves.findLastIndex(isShown);
+  const dropped = new Set(
+    leaves.filter((node, i) => node.type === 'break' && (i <= start || i >= end)),
+  );
+  if (!dropped.size) return nodes;
+  const clean = (children: Nodes[]): Nodes[] =>
+    children.flatMap((node) => {
+      if (dropped.has(node)) return [];
+      if ('children' in node) {
+        const nested = clean(node.children);
+        if (!nested.length && node.children.length) return [];
+        (node as Parent).children = nested as Parent['children'];
+      }
+      return [node];
+    });
+  return clean(nodes);
 }
 
 /** Drop spaces at the end of `nodes`, also looking past raw HTML. */

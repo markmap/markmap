@@ -28,6 +28,20 @@ describe('remarkLineBreaks', () => {
     expect(label('\\<br>')).toEqual([{ type: 'text', value: '<br>' }]);
   });
 
+  it.each(['**<br>a**', '**a<br>**', '**<br>*a*<br>**'])(
+    'drops line breaks at block edges inside formatting: %s',
+    (md) => {
+      expect(toPlainText(label(md))).toBe('a');
+    },
+  );
+
+  it('trims nested breaks in headings and table cells without losing formatting', () => {
+    const { root } = parse('# **<br>a<br>**\n\n| b |\n| - |\n| **c<br>** |');
+    expect(root.content).toEqual([{ type: 'strong', children: [{ type: 'text', value: 'a' }] }]);
+    const table = root.notes[0].block as Table;
+    expect(toPlainText(table.children[1].children[0].children)).toBe('c');
+  });
+
   it('leaves no empty text before a line break', () => {
     expect(label('**a** <br> b')).toEqual([
       { type: 'strong', children: [{ type: 'text', value: 'a' }] },
