@@ -17,13 +17,23 @@ const NOT_A_PATH = /^(?:[a-z][a-z0-9+.-]*:|\/\/)/i;
 const NETWORK_PATH = sep === '\\' ? /^[\\/]{2}/ : /^\/\//;
 
 /**
+ * The path part of a URL in the Markdown. A query or fragment (`img.png?v=2`,
+ * `img.png#width=100`) is not part of the file name, but an encoded one is:
+ * `C%23.png` is the file `C#.png`.
+ */
+function urlPath(url: string): string {
+  return url.split(/[?#]/, 1)[0];
+}
+
+/**
  * The file a URL in the Markdown points at, if it can point at one. Reserved characters
  * are decoded too: `C%23.png` is the file `C#.png`.
  */
 export function localPath(url: string, baseDir: string): string | undefined {
-  if (!url || NOT_A_PATH.test(url)) return undefined;
+  const pathPart = urlPath(url);
+  if (!pathPart || NOT_A_PATH.test(url)) return undefined;
   try {
-    const path = decodeURIComponent(url);
+    const path = decodeURIComponent(pathPart);
     return NETWORK_PATH.test(path) ? undefined : resolve(baseDir, path);
   } catch {
     return undefined;
@@ -31,11 +41,12 @@ export function localPath(url: string, baseDir: string): string | undefined {
 }
 
 async function toDataUrl(url: string, baseDir: string): Promise<string> {
-  const type = IMAGE_TYPES[extname(url).toLowerCase()];
+  const filePath = decodeURIComponent(urlPath(url));
+  const type = IMAGE_TYPES[extname(filePath).toLowerCase()];
   if (!type) throw new Error('not a supported image type');
   const base = await realpath(baseDir);
   // After `realpath`, so links cannot point out of the folder either.
-  const file = await realpath(resolve(base, decodeURIComponent(url)));
+  const file = await realpath(resolve(base, filePath));
   const path = relative(base, file);
   if (path === '..' || path.startsWith(`..${sep}`) || isAbsolute(path)) {
     throw new Error("outside the Markdown file's folder");

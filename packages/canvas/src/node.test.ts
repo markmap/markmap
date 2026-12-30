@@ -139,7 +139,18 @@ describe('local images', () => {
     expect(count(await pixels(png), RED)).toBe(100);
   });
 
+  it.each(['?v=2', '#width=100', '?v=2#width=100'])('ignores %s after the path', async (suffix) => {
+    const image = await loadNodeImage(`img/red%20square%402x.png${suffix}`, { baseDir: base });
+    expect(image.width).toBe(10);
+  });
+
+  it('reads files with an encoded `#` in the name', async () => {
+    await writeFile(join(base, 'C#.png'), await square('#f00'));
+    expect((await loadNodeImage('C%23.png', { baseDir: base })).width).toBe(10);
+  });
+
   it.each([
+    ['parent folders before a query', '../secret.png?v=2', /outside baseDir/],
     ['parent folders', '../secret.png', /outside baseDir/],
     ['encoded parent folders', '..%2Fsecret.png', /outside baseDir/],
     ['absolute paths', () => outside, /outside baseDir/],
