@@ -14,6 +14,7 @@ import type {
   TextStyle,
 } from '@markmap/core';
 import { bidiLevels, hasRtl, OBJECT, visualOrder } from './bidi';
+import { splitGraphemes, splitWords } from './segment';
 import { replaceInvalidXmlChars } from './svg';
 
 export interface TextLayout extends Size {
@@ -148,8 +149,6 @@ function flatten(
   return items;
 }
 
-const segmenter = new Intl.Segmenter(undefined, { granularity: 'word' });
-const graphemes = new Intl.Segmenter(undefined, { granularity: 'grapheme' });
 const CJK = /[⺀-鿿가-힣豈-﫿＀-￯]/u;
 /** No-break spaces, which keep the text on both sides on the same line. */
 const NO_BREAK_SPACE = /^[\u00a0\u2007\u202f]/;
@@ -206,7 +205,7 @@ function toUnits(items: Item[], ctx: InlineContext): Unit[] {
       unit.space = false;
       continue;
     }
-    for (const { segment } of segmenter.segment(item.text)) {
+    for (const segment of splitWords(item.text)) {
       const blank = /^\s+$/.test(segment);
       const space = blank && !NO_BREAK_SPACE.test(segment);
       const breakable =
@@ -251,7 +250,7 @@ function splitUnit(unit: Unit, ctx: InlineContext): Unit[] {
       add(item);
       continue;
     }
-    for (const { segment } of graphemes.segment(item.text)) {
+    for (const segment of splitGraphemes(item.text)) {
       const width = ctx.measurer.measure(segment, item.style.font);
       add({ ...item, text: segment, width });
     }
