@@ -140,6 +140,8 @@ describe('markmap', () => {
       inDir('docs/a.md'),
       `# A
 - ![ok](img/a%20b.png)
+- ![query](img/a%20b.png?v=2)
+- ![fragment](img/a%20b.png#width=100)
 - ![up](../secret.png)
 - ![link](link.png)
 - ![abs](${inDir('secret.png')})
@@ -152,7 +154,11 @@ describe('markmap', () => {
     );
     await run([inDir('docs/a.md'), '--no-open']);
     const { images } = pageData(await readFile(inDir('docs/a.html'), 'utf8'));
-    expect(images).toEqual({ 'img/a%20b.png': `data:image/png;base64,${PIXEL}` });
+    expect(images).toEqual({
+      'img/a%20b.png': `data:image/png;base64,${PIXEL}`,
+      'img/a%20b.png?v=2': `data:image/png;base64,${PIXEL}`,
+      'img/a%20b.png#width=100': `data:image/png;base64,${PIXEL}`,
+    });
     expect(err).toContain("../secret.png not included: outside the Markdown file's folder");
     expect(err).toContain('link.png not included: outside');
     expect(err).toContain('notes.txt not included: not a supported image type');
