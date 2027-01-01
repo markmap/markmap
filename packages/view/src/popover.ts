@@ -82,6 +82,7 @@ export class Popover {
     for (const [name, value] of Object.entries(tokens))
       this.el.style.setProperty(`--${name}`, value);
     this.el.innerHTML = html;
+    this.el.addEventListener('click', this.handleFootnote);
     doc.body.append(this.el);
   }
 
@@ -102,6 +103,17 @@ export class Popover {
     this.el.style.top = `${Math.round(top)}px`;
     this.el.style.left = `${Math.round(left)}px`;
   }
+
+  /** Scroll here instead of following the link, which would change the page's URL. */
+  private handleFootnote = (event: Event) => {
+    const link = (event.target as Element).closest('[data-footnote-ref], [data-footnote-backref]');
+    if (!link) return;
+    event.preventDefault();
+    const id = link.getAttribute('href')!.slice(1);
+    const target = [...this.el.querySelectorAll('[id]')].find((el) => el.id === id);
+    // To the top: the lower part of a tall popover can be below the window.
+    target?.scrollIntoView({ block: 'start' });
+  };
 
   contains(node: Node | null): boolean {
     return !!node && this.el.contains(node);
