@@ -431,7 +431,48 @@ describe('events and color scheme', () => {
   });
 });
 
+const photoMap = () => {
+  const { backend } = fakeBackend();
+  backend.element.getBoundingClientRect = () => new DOMRect(0, 0, 400, 300);
+  const image = createImageContent({ loadSize: async () => ({ width: 1200, height: 900 }) });
+  return Markmap.create(backend, parse('# ![Trip](trip.jpg)').root, {
+    measurer: approximateMeasurer,
+    duration: 0,
+    plugins: [image],
+  });
+};
+
 describe('images', () => {
+  it('fits the loaded image as well as its placeholder', async () => {
+    const mm = photoMap();
+    await mm.result!.pending;
+    const rect = mm.screenRect('root')!;
+    expect(rect.width).toBeLessThanOrEqual(360);
+    expect(rect.x + rect.width / 2).toBeCloseTo(200);
+    const fitted = mm.transform;
+    mm.fit();
+    expect(mm.transform).toEqual(fitted);
+  });
+
+  it.each(['button', 'wheel'])('keeps a %s zoom while the image loads', async (input) => {
+    const mm = photoMap();
+    const before = mm.transform;
+    if (input === 'button') mm.zoomIn();
+    else mm.element.dispatchEvent(new WheelEvent('wheel', { deltaY: -100 }));
+    const zoomed = mm.transform;
+    expect(zoomed.k).toBeGreaterThan(before.k);
+    await mm.result!.pending;
+    expect(mm.transform).toEqual(zoomed);
+  });
+
+  it('respects a zoom from a listener when the final sizes arrive', async () => {
+    const mm = photoMap();
+    const before = mm.transform.k;
+    mm.on('render', () => mm.zoomIn());
+    await mm.result!.pending;
+    expect(mm.transform.k).toBeGreaterThan(before);
+  });
+
   it('renders again once image sizes arrive', async () => {
     let resolve!: (size: { width: number; height: number }) => void;
     const plugins = [createImageContent({ loadSize: () => new Promise((r) => (resolve = r)) })];

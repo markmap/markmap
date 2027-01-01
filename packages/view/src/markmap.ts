@@ -150,6 +150,8 @@ export class Markmap {
   private known = new Set<string>();
   private current?: RenderResult;
   private pendingFit?: ResizeObserver;
+  /** Repeat a fit made with placeholder sizes unless the view has moved since. */
+  private fitAfterLoad?: ZoomTransform;
   private popover?: { id: string; popover: Popover };
   /** Bumped on every open/close, so a slow lazy import cannot open a stale popover. */
   private popoverRequest = 0;
@@ -191,6 +193,7 @@ export class Markmap {
       if (event.sourceEvent) {
         this.zoomTween.stop();
         this.pin = undefined;
+        this.fitAfterLoad = undefined;
       }
       this.backend.setTransform(event.transform);
       this.positionPopover();
@@ -315,6 +318,7 @@ export class Markmap {
   /** Re-measure, lay out and draw the current tree, animated unless `animate` is `false`. */
   render({ animate = true }: { animate?: boolean } = {}): RenderResult | undefined {
     if (!this.root) return undefined;
+    this.fitAfterLoad = undefined;
     this.current = renderTree(this.root, {
       ...this.viewOptions,
       measurer: this.measurer,
@@ -348,7 +352,10 @@ export class Markmap {
     if (pending) {
       const result = this.current;
       void pending.then(() => {
-        if (this.current === result) this.render();
+        if (this.current !== result || !this.root) return;
+        const refit = this.fitAfterLoad;
+        this.render();
+        if (refit && this.zoomTarget === refit) this.fit();
       });
     }
     return this.current;
@@ -590,6 +597,7 @@ export class Markmap {
       .scale(scale)
       .translate(-(box.x + box.width / 2), -(box.y + box.height / 2));
     this.zoomTo(transform, this.placed);
+    this.fitAfterLoad = this.current.pending ? transform : undefined;
     this.placed = true;
   }
 
