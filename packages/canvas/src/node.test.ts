@@ -116,6 +116,14 @@ describe('fontFallback', () => {
     );
     expect(fontFallback([], ['A'])).toBe('');
   });
+
+  it.each([
+    ['macOS', ['Helvetica', 'Arial Unicode MS', 'Kohinoor Devanagari', 'Apple Color Emoji']],
+    ['Windows', ['Segoe UI', 'Leelawadee UI', 'Nirmala UI', 'Segoe UI Emoji']],
+    ['Linux', ['Liberation Sans', 'Noto Sans Thai', 'Noto Sans Devanagari', 'Noto Color Emoji']],
+  ])('reaches Hindi and Thai on %s, after the emoji', (_, [theme, thai, hindi, emoji]) => {
+    expect(fontFallback([theme, thai, hindi, emoji])).toBe(`"${emoji}", "${hindi}", "${thai}"`);
+  });
 });
 
 describe('local images', () => {

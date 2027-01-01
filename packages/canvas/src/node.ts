@@ -41,6 +41,29 @@ export interface RenderPNGOptions
   folded?: ReadonlySet<string>;
 }
 
+/** Scripts that Linux distributions have a Noto family of their own for. */
+const NOTO_SCRIPTS = [
+  'Arabic',
+  'Hebrew',
+  'Devanagari',
+  'Bengali',
+  'Gurmukhi',
+  'Gujarati',
+  'Oriya',
+  'Tamil',
+  'Telugu',
+  'Kannada',
+  'Malayalam',
+  'Sinhala',
+  'Thai',
+  'Lao',
+  'Khmer',
+  'Myanmar',
+  'Ethiopic',
+  'Armenian',
+  'Georgian',
+];
+
 /**
  * Families with wide coverage on common systems, most useful first. Node's canvas does
  * not fall back to system fonts by itself, so characters these do not reach need `fonts`.
@@ -53,11 +76,24 @@ const FALLBACK_FAMILIES = [
   'Hiragino Sans',
   'Apple SD Gothic Neo',
   'Apple Color Emoji',
+  'Geeza Pro',
+  'Kohinoor Devanagari',
+  'Thonburi',
+  'Sinhala Sangam MN',
+  'Khmer Sangam MN',
+  'Myanmar Sangam MN',
+  'Kefa',
+  'Arial Unicode MS',
   // Windows
   'Microsoft YaHei',
   'Yu Gothic',
   'Malgun Gothic',
   'Segoe UI Emoji',
+  'Nirmala UI',
+  'Leelawadee UI',
+  'Myanmar Text',
+  'Ebrima',
+  'Segoe UI Symbol',
   // Linux
   'Noto Sans CJK SC',
   'Noto Sans CJK JP',
@@ -65,6 +101,8 @@ const FALLBACK_FAMILIES = [
   'Source Han Sans SC',
   'WenQuanYi Micro Hei',
   'Noto Color Emoji',
+  'DejaVu Sans',
+  ...NOTO_SCRIPTS.map((script) => `Noto Sans ${script}`),
 ];
 
 /** The families in `wanted` that are installed, as a CSS list. */
