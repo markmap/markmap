@@ -58,7 +58,8 @@ export interface AtomSize extends Size {
 
 /** Draws an inline node as an unbreakable box, e.g. a checkbox, formula or icon. */
 export interface AtomRenderer<T extends Inline = Inline> {
-  measure(inline: T, style: TextStyle, ctx: InlineContext): AtomSize;
+  /** Return `undefined` to show the node as text instead, such as an image's alt text. */
+  measure(inline: T, style: TextStyle, ctx: InlineContext): AtomSize | undefined;
   /** Primitives in text coordinates. `box` is where the atom was placed. */
   render(inline: T, box: Rect, style: TextStyle, ctx: InlineContext): Primitive[];
 }

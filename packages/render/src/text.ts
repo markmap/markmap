@@ -103,8 +103,8 @@ function flatten(
   const visit = (nodes: readonly Inline[], style: TextStyle, spans: readonly Span[]) => {
     for (const node of nodes) {
       const atom = reg.atoms.get(node.type);
-      if (atom) {
-        const size = atom.measure(node, style, ctx);
+      const size = atom?.measure(node, style, ctx);
+      if (atom && size) {
         items.push({
           kind: 'atom',
           inline: node,
