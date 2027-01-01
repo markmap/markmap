@@ -11,9 +11,9 @@ export interface HtmlImage {
 }
 
 const TAG =
-  /^<img((?:\s+[a-z][a-z0-9-]*(?:\s*=\s*(?:"[^"<>]*"|'[^'<>]*'|[^\s"'=<>`]+))?)*)\s*\/?>$/i;
-const ATTR = /([a-z][a-z0-9-]*)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'=<>`]+)))?/gi;
-const PIXELS = /^(\d+(?:\.\d+)?)(?:px)?$/;
+  /^<img((?:\s+[_a-z][a-z0-9_.:-]*(?:\s*=\s*(?:"[^"<>]*"|'[^'<>]*'|[^\s"'=<>`]+))?)*)\s*\/?>$/i;
+const ATTR = /([_a-z][a-z0-9_.:-]*)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'=<>`]+)))?/gi;
+const PIXELS = /^(\d+(?:\.\d+)?)(?:px)?$/i;
 const REFERENCE = /&(?:#(\d{1,7})|#x([\da-f]{1,6})|([a-z][a-z\d]{1,31}));/gi;
 
 /** Decode character references the way the Markdown parser does for `![](url)`. */
