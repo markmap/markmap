@@ -131,6 +131,18 @@ describe('<markmap-view>', () => {
     expect(el.mm?.result).toBeUndefined();
   });
 
+  it('reports a malformed src through the error event instead of throwing', () => {
+    const errors: unknown[] = [];
+    const el = create((e) => {
+      e.addEventListener('error', (event) => errors.push((event as unknown as CustomEvent).detail));
+    });
+    expect(() => {
+      el.src = 'http://[::1';
+    }).not.toThrow();
+    expect(errors).toHaveLength(1);
+    expect(errors[0]).toBeInstanceOf(Error);
+  });
+
   it('puts theme tokens on the host, so the page can override them', () => {
     const el = create((e) => {
       e.markdown = '# Root';
