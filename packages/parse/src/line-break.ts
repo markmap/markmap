@@ -5,34 +5,20 @@ const BR = /^<br\s*\/?>$/i;
 /** Blocks that hold inline nodes. A line break at their start or end shows nothing. */
 const BLOCKS = new Set(['paragraph', 'heading', 'tableCell']);
 
-const isShown = (node: Nodes) => node.type !== 'break' && node.type !== 'html';
-
-/** Drop line breaks at the edges. Other raw HTML is dropped later, so look past it. */
-function trimBreaks(nodes: Nodes[]): Nodes[] {
-  // Formatting wrappers do not themselves occupy a line.
-  const leaves: Nodes[] = [];
-  const collect = (node: Nodes) => {
-    if ('children' in node) node.children.forEach(collect);
-    else leaves.push(node);
-  };
-  nodes.forEach(collect);
-  const start = leaves.findIndex(isShown);
-  const end = leaves.findLastIndex(isShown);
-  const dropped = new Set(
-    leaves.filter((node, i) => node.type === 'break' && (i <= start || i >= end)),
-  );
-  if (!dropped.size) return nodes;
-  const clean = (children: Nodes[]): Nodes[] =>
-    children.flatMap((node) => {
-      if (dropped.has(node)) return [];
-      if ('children' in node) {
-        const nested = clean(node.children);
-        if (!nested.length && node.children.length) return [];
-        (node as Parent).children = nested as Parent['children'];
-      }
-      return [node];
-    });
-  return clean(nodes);
+/**
+ * Drop line breaks at one edge, also inside formatting, and formatting left empty. Other raw
+ * HTML is dropped later, so look past it. Returns whether there is anything else to show.
+ */
+function trimBreaks(nodes: Nodes[], atEnd: boolean): boolean {
+  for (const node of atEnd ? [...nodes].reverse() : [...nodes]) {
+    if (node.type === 'html') continue;
+    if ('children' in node) {
+      if (trimBreaks(node.children, atEnd)) return true;
+      if (node.children.length) continue;
+    } else if (node.type !== 'break') return true;
+    nodes.splice(nodes.indexOf(node), 1);
+  }
+  return false;
 }
 
 /** Drop spaces at the end of `nodes`, also looking past raw HTML. */
@@ -77,7 +63,11 @@ export function remarkLineBreaks() {
       children.push(child);
       afterBreak = false;
     }
-    (node as Parent).children = (isBlock ? trimBreaks(children) : children) as Parent['children'];
+    if (isBlock) {
+      trimBreaks(children, false);
+      trimBreaks(children, true);
+    }
+    (node as Parent).children = children as Parent['children'];
   };
   return (tree: Root) => visit(tree, false);
 }
