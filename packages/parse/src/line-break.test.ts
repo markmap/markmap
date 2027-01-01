@@ -24,6 +24,7 @@ describe('remarkLineBreaks', () => {
 
   it('drops it at the edges of a block and leaves code alone', () => {
     expect(label('<br>a<br>')).toEqual([{ type: 'text', value: 'a' }]);
+    expect(toPlainText(label('**<br>*a*<br>**'))).toBe('a');
     expect(label('`<br>`')).toEqual([{ type: 'inlineCode', value: '<br>' }]);
     expect(label('\\<br>')).toEqual([{ type: 'text', value: '<br>' }]);
   });
