@@ -26,8 +26,7 @@ export interface ParseResult {
 
 export function parse(markdown: string, options: ParseOptions = {}): ParseResult {
   const { mdast, gfm } = parseMdast(markdown, options.plugins ?? []);
-  const frontmatter = readFrontmatter(mdast);
-  const title = typeof frontmatter.title === 'string' ? frontmatter.title : undefined;
+  const { frontmatter, title } = readFrontmatter(mdast);
   return { root: toTree(mdast, { title }), frontmatter, gfm };
 }
 
@@ -57,15 +56,23 @@ function parseMdast(
   }
 }
 
-function readFrontmatter(mdast: Root): Record<string, unknown> {
+function readFrontmatter(mdast: Root): { frontmatter: Record<string, unknown>; title?: string } {
   const node = mdast.children.find((child) => child.type === 'yaml');
-  if (!node) return {};
+  if (!node) return { frontmatter: {} };
   try {
     const data: unknown = parseYaml(node.value);
-    return data && typeof data === 'object' && !Array.isArray(data)
-      ? (data as Record<string, unknown>)
-      : {};
+    if (!data || typeof data !== 'object' || Array.isArray(data)) return { frontmatter: {} };
+    const frontmatter = data as Record<string, unknown>;
+    return { frontmatter, title: readTitle(frontmatter.title, node.value) };
   } catch {
-    return {};
+    return { frontmatter: {} };
   }
+}
+
+/** YAML reads `title: 2026` or `title: 1.10` as a number. Show it as it was written. */
+function readTitle(value: unknown, yaml: string): string | undefined {
+  if (typeof value === 'string') return value;
+  if (typeof value !== 'number' && typeof value !== 'boolean') return undefined;
+  // In the failsafe schema every scalar is a string.
+  return (parseYaml(yaml, { schema: 'failsafe' }) as { title: string }).title;
 }
