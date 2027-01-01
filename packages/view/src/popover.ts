@@ -66,24 +66,29 @@ const MARGIN = 8;
 /** A floating panel next to a node, outside the SVG so it does not scale with zoom. */
 export class Popover {
   readonly el: HTMLDivElement;
+  private html?: string;
+  private direction: Direction = 'ltr';
 
-  constructor(
-    doc: Document,
-    html: string,
-    tokens: Record<string, string>,
-    private direction: Direction = 'ltr',
-  ) {
+  constructor(doc: Document, html: string, tokens: Record<string, string>, direction?: Direction) {
     ensureStyle(doc);
     this.el = doc.createElement('div');
     this.el.className = 'markmap-popover';
     this.el.setAttribute('role', 'dialog');
     this.el.tabIndex = -1;
+    this.update(html, tokens, direction);
+    this.el.addEventListener('click', this.handleFootnote);
+    doc.body.append(this.el);
+  }
+
+  /** Change what it shows. The same HTML is left alone, and with it any selected text. */
+  update(html: string, tokens: Record<string, string>, direction: Direction = 'ltr'): void {
+    this.direction = direction;
     this.el.dir = direction;
     for (const [name, value] of Object.entries(tokens))
       this.el.style.setProperty(`--${name}`, value);
+    if (html === this.html) return;
+    this.html = html;
     this.el.innerHTML = html;
-    this.el.addEventListener('click', this.handleFootnote);
-    doc.body.append(this.el);
   }
 
   /**

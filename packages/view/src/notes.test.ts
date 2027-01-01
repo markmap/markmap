@@ -224,6 +224,33 @@ describe('note popover', () => {
     mm.closeNotes();
   });
 
+  it('stays up to date while it is open', async () => {
+    const mm = create();
+    const { id } = mm.result!.layout.nodes[1].node;
+    await mm.openNotes(id);
+    const popover = document.querySelector<HTMLElement>('.markmap-popover')!;
+    const edited = md.replace('A note', 'An edited note');
+    mm.setTree(parse(edited).root);
+    await expect.poll(() => popover.textContent).toContain('An edited note');
+
+    // Notes that stay the same are left alone, so text in them can stay selected.
+    const link = popover.querySelector('a');
+    mm.setTree(parse(`${edited} item`).root, { direction: 'rtl' });
+    await expect.poll(() => popover.dir).toBe('rtl');
+    expect(popover.querySelector('a')).toBe(link);
+    expect(mm.openNoteId).toBe(id);
+    mm.closeNotes();
+  });
+
+  it('does not reopen a popover that was closed while it updated', async () => {
+    const mm = create();
+    await mm.openNotes(mm.result!.layout.nodes[1].node.id);
+    mm.setTree(parse(md.replace('A note', 'An edited note')).root);
+    mm.closeNotes();
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    expect(document.querySelector('.markmap-popover')).toBeNull();
+  });
+
   it('follows the direction of the map', async () => {
     const mm = create();
     const id = mm.result!.layout.nodes[1].node.id;

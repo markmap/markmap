@@ -339,8 +339,10 @@ export class Markmap {
     }
     if (this.popover) {
       const item = this.current.layout.byId.get(this.popover.id);
-      if (item?.node.notes.length) this.positionPopover();
-      else this.closeNotes();
+      if (item?.node.notes.length) {
+        this.positionPopover();
+        void this.updateNotes(item.node);
+      } else this.closeNotes();
     }
     this.emit('render', this.current);
     const { pending } = this.current;
@@ -643,17 +645,21 @@ export class Markmap {
     return this.popover?.id;
   }
 
+  private async notesHtml({ notes }: MarkmapNode): Promise<string> {
+    const { notesToHtml } = await import('./notes-html');
+    return notesToHtml(notes, {
+      plugins: this.options.plugins ?? defaultContentPlugins,
+      highlight: this.options.highlight,
+    });
+  }
+
   /** Show a node's notes in a popover next to it. */
   async openNotes(id: string): Promise<void> {
     const item = this.current?.layout.byId.get(id);
     if (!item?.node.notes.length) return;
     this.closeNotes();
     const request = this.popoverRequest;
-    const { notesToHtml } = await import('./notes-html');
-    const html = await notesToHtml(item.node.notes, {
-      plugins: this.options.plugins ?? defaultContentPlugins,
-      highlight: this.options.highlight,
-    });
+    const html = await this.notesHtml(item.node);
     if (request !== this.popoverRequest) return;
     // The node may have changed or gone away while its notes loaded.
     if (this.current?.layout.byId.get(id)?.node !== item.node) return this.openNotes(id);
@@ -673,6 +679,17 @@ export class Markmap {
     doc.addEventListener('keydown', this.handleKey);
     doc.defaultView?.addEventListener('scroll', this.handleScroll, true);
     popover.el.focus({ preventScroll: true });
+  }
+
+  /** Bring the open popover up to date with its node and the options. */
+  private async updateNotes(node: MarkmapNode) {
+    const request = this.popoverRequest;
+    const result = this.current;
+    const html = await this.notesHtml(node);
+    // A later render updates it again.
+    if (request !== this.popoverRequest || result !== this.current) return;
+    this.popover?.popover.update(html, this.currentTokens(), this.options.direction);
+    this.positionPopover();
   }
 
   closeNotes(): void {
