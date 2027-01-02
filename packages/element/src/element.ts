@@ -293,7 +293,16 @@ export class MarkmapViewElement extends Base {
     }
     const request = new AbortController();
     this.request = request;
-    fetch(new URL(src, this.baseURI), { signal: request.signal })
+    let url: URL;
+    try {
+      url = new URL(src, this.baseURI);
+    } catch (error) {
+      // A malformed src is a load failure like any other: report it through
+      // the error event instead of throwing out of the element lifecycle.
+      this.fire('error', error);
+      return;
+    }
+    fetch(url, { signal: request.signal })
       .then((response) => {
         if (!response.ok) throw new Error(`${src}: ${response.status} ${response.statusText}`);
         return response.text();
