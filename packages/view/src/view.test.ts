@@ -11,6 +11,7 @@ import {
   SvgDomBackend,
   type ViewBackend,
 } from '.';
+import { select } from 'd3-selection';
 import { zoomIdentity } from 'd3-zoom';
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
@@ -471,6 +472,33 @@ describe('images', () => {
     mm.on('render', () => mm.zoomIn());
     await mm.result!.pending;
     expect(mm.transform.k).toBeGreaterThan(before);
+  });
+
+  it('keeps a move made through the zoom behavior while the image loads', async () => {
+    const mm = photoMap();
+    mm.zoomBehavior.translateBy(select(mm.element), 50, 0);
+    const moved = mm.transform;
+    await mm.result!.pending;
+    expect(mm.transform).toEqual(moved);
+  });
+
+  it('fits the loaded image when the first fit is still animating', async () => {
+    const mm = photoMap();
+    const placeholder = mm.transform;
+    mm.setOptions({ ...mm.options, duration: 50 });
+    mm.fit();
+    await mm.result!.pending;
+    await expect.poll(() => mm.screenRect('root')!.width).toBeLessThanOrEqual(360);
+    await expect.poll(() => mm.transform.k).toBeLessThan(placeholder.k);
+  });
+
+  it('leaves a map alone that a listener destroyed when the image loaded', async () => {
+    const mm = photoMap();
+    const setTransform = vi.spyOn(mm.backend, 'setTransform');
+    mm.on('render', () => mm.destroy());
+    await mm.result!.pending;
+    expect(mm.tree).toBeUndefined();
+    expect(setTransform).not.toHaveBeenCalled();
   });
 
   it('renders again once image sizes arrive', async () => {

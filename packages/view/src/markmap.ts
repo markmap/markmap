@@ -355,7 +355,10 @@ export class Markmap {
         if (this.current !== result || !this.root) return;
         const refit = this.fitAfterLoad;
         this.render();
-        if (refit && this.zoomTarget === refit) this.fit();
+        // A `render` listener may have destroyed the map or moved the view.
+        if (!this.root || !refit) return;
+        const view = this.zoomTween.running ? this.zoomTarget : this.transform;
+        if (view === refit) this.fit();
       });
     }
     return this.current;
