@@ -49,7 +49,8 @@ interface ItemBase {
 }
 
 type Item =
-  | (ItemBase & { kind: 'text'; text: string })
+  /** `alt` is set on an image's alt text, which lines may break around like an atom. */
+  | (ItemBase & { kind: 'text'; text: string; alt?: boolean })
   /** Padding inside a decorated span. */
   | (ItemBase & { kind: 'pad'; side: 'start' | 'end' })
   | (ItemBase & { kind: 'atom'; inline: Inline; renderer: AtomRenderer; size: AtomSize })
@@ -95,16 +96,16 @@ function flatten(
   ctx: InlineContext,
 ): Item[] {
   const items: Item[] = [];
-  const text = (value: string, style: TextStyle, spans: readonly Span[]) => {
+  const text = (value: string, style: TextStyle, spans: readonly Span[], alt?: boolean) => {
     // Soft line breaks are spaces; only `break` nodes end a line.
-    if (value)
-      items.push({ kind: 'text', text: value.replace(/\s*\n\s*/g, ' '), style, spans, width: 0 });
+    const line = value.replace(/\s*\n\s*/g, ' ');
+    if (line) items.push({ kind: 'text', text: line, alt, style, spans, width: 0 });
   };
   const visit = (nodes: readonly Inline[], style: TextStyle, spans: readonly Span[]) => {
     for (const node of nodes) {
       const atom = reg.atoms.get(node.type);
-      if (atom) {
-        const size = atom.measure(node, style, ctx);
+      const size = atom?.measure(node, style, ctx);
+      if (atom && size) {
         items.push({
           kind: 'atom',
           inline: node,
@@ -140,7 +141,7 @@ function flatten(
         if ('value' in node) text(node.value, inner, innerSpans);
         else if ('children' in node) visit(node.children as Inline[], inner, innerSpans);
         if (padding) items.push({ ...pad, side: 'end' });
-      } else if (node.type === 'image') text(node.alt ?? '', style, spans);
+      } else if (node.type === 'image') text(node.alt ?? '', style, spans, true);
       else if ('value' in node) text(node.value, style, spans);
       else if ('children' in node) visit(node.children as Inline[], style, spans);
     }
@@ -209,6 +210,7 @@ function toUnits(items: Item[], ctx: InlineContext): Unit[] {
       unit.space = false;
       continue;
     }
+    if (item.alt) prevAtom = true;
     for (const segment of splitWords(item.text)) {
       const blank = /^\s+$/.test(segment);
       const space = blank && !NO_BREAK_SPACE.test(segment);
@@ -235,6 +237,7 @@ function toUnits(items: Item[], ctx: InlineContext): Unit[] {
       prevAtom = false;
       prevText = segment;
     }
+    if (item.alt) prevAtom = true;
   }
   return units;
 }

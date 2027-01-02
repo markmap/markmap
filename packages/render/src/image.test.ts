@@ -4,12 +4,25 @@ import { describe, expect, it } from 'vitest';
 import { noteContent, basicContent } from './content';
 import { createImageContent, type ImageContentOptions, sanitizeImageUrl } from './image';
 import { approximateMeasurer } from './measure';
-import { renderTree, renderTreeAsync } from './render';
+import { type RenderResult, renderTree, renderTreeAsync } from './render';
 
 const images = (primitives: Primitive[]): Extract<Primitive, { kind: 'image' }>[] =>
   primitives.flatMap((p) =>
     p.kind === 'image' ? [p] : p.kind === 'group' ? images(p.children) : [],
   );
+
+/** The text of the root's label. */
+const runs = (result: RenderResult) => result.state.nodes[0].text.runs;
+
+/** Lines of the last label when its images are blocked, at 12 characters a line. */
+const lines = (md: string) => {
+  const result = renderTree(parse(md).root, {
+    measurer: { measure: (text) => text.length * 10 },
+    plugins: [basicContent, createImageContent({ allow: () => false })],
+    wrapWidth: 120,
+  });
+  return result.state.nodes.at(-1)!.text.runs.map((run) => run.text);
+};
 
 function setup(options: ImageContentOptions = {}, wrapWidth = 0) {
   const plugins = [basicContent, createImageContent(options), noteContent];
@@ -73,9 +86,24 @@ describe('image content', () => {
     await render(md).pending;
     const result = render(md);
     expect(images(result.primitives)).toEqual([]);
-    expect(JSON.stringify(result.primitives)).toContain('"text":"broken"');
-    expect(JSON.stringify(result.primitives)).toContain('"text":"remote"');
-    expect(JSON.stringify(result.primitives)).toContain('"text":"bad"');
+    expect(runs(result)).toMatchObject([{ text: 'broken remote bad' }]);
+  });
+
+  it('wraps alt text with the text around it', () => {
+    const result = renderTree(parse('# See ![a chart of sales](x.png) here').root, {
+      measurer: { measure: (text) => text.length * 10 },
+      plugins: [createImageContent({ allow: () => false })],
+      wrapWidth: 100,
+    });
+    expect(runs(result).map((run) => run.text)).toEqual(['See a', 'chart of', 'sales here']);
+  });
+
+  it('breaks lines at the edges of alt text, not inside its words', () => {
+    expect(lines('# ![screenshot](a.png)![diagram](b.png)')).toEqual(['screenshot', 'diagram']);
+    expect(lines('# logo![screenshot](a.png)')).toEqual(['logo', 'screenshot']);
+    expect(lines('# ![screenshot](a.png)diagram')).toEqual(['screenshot', 'diagram']);
+    // Punctuation stays with the alt text.
+    expect(lines('# seen ![diagram](a.png). Next')).toEqual(['seen', 'diagram.', 'Next']);
   });
 
   it('measures and draws alt text without characters XML forbids', () => {
@@ -84,8 +112,7 @@ describe('image content', () => {
       measurer: { measure: (text) => (measured.push(text), 10) },
       plugins: [createImageContent({ allow: () => false })],
     });
-    expect(measured).toContain('a\uFFFDb');
-    expect(measured).not.toContain('a\bb');
+    expect(measured.join('')).toBe('a\uFFFDb');
     expect(JSON.stringify(result.primitives)).toContain('"text":"a\uFFFDb"');
   });
 
