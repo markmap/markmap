@@ -49,6 +49,27 @@ describe('texToSvg', () => {
     expect(texToSvg('\\ref{a}', false).body).toContain('data-c="32"');
   });
 
+  it.each([
+    ['\\DeclarePairedDelimiter\\ceil{\\lceil}{\\rceil} \\ceil{x}', ['2308', '1D465', '2309']],
+    // `physics` and `braket` have these commands too.
+    ['\\DeclarePairedDelimiter\\abs{\\lfloor}{\\rfloor} \\abs*{x}', ['230A', '1D465', '230B']],
+    ['\\DeclarePairedDelimiter\\set{\\lfloor}{\\rfloor} \\set{x}', ['230A', '1D465', '230B']],
+    [
+      '\\DeclarePairedDelimiterX\\inner[2]{\\langle}{\\rangle}{#1,#2} \\inner{x}{x}',
+      ['27E8', '1D465', '2C', '1D465', '27E9'],
+    ],
+    [
+      '\\DeclarePairedDelimiterXPP\\norm[1]{x}{\\lceil}{\\rceil}{!}{#1} \\norm{x}',
+      ['1D465', '2308', '1D465', '2309', '21'],
+    ],
+    ['\\MakeAboxedCommand\\Ab\\boxed x', ['1D465']],
+    ['\\newtagform{a}{[}{]} x', ['1D465']],
+  ])('converts %s again', (tex, chars) => {
+    const first = texToSvg(tex, false);
+    expect([...first.body.matchAll(/data-c="(\w+)"/g)].map((match) => match[1])).toEqual(chars);
+    expect(texToSvg(tex, false)).toEqual(first);
+  });
+
   it('rejects invalid TeX and cannot make links', () => {
     expect(() => texToSvg('\\frac{a', false)).toThrow(/close brace/);
     const svg = texToSvg('\\href{javascript:alert(1)}{x}', false);
