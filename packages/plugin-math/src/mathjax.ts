@@ -96,7 +96,12 @@ const SAFE_PACKAGES = [
 const adaptor = liteAdaptor();
 RegisterHTMLHandler(adaptor);
 const doc = mathjax.document('', {
-  InputJax: new TeX({ packages: SAFE_PACKAGES }),
+  InputJax: new TeX({
+    packages: SAFE_PACKAGES,
+    // Every formula shares this document, and the same one is converted again when its map
+    // or note is. The labels stay, so that \ref can point to another formula.
+    ignoreDuplicateLabels: true,
+  }),
   // The TeX font has no files to load on demand, so converting stays synchronous. Paths
   // are inline in every formula, so each one stands alone and exports cleanly.
   OutputJax: new SVG({
