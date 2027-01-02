@@ -68,6 +68,7 @@ export class Popover {
   readonly el: HTMLDivElement;
   private html?: string;
   private direction: Direction = 'ltr';
+  private tokenNames = new Set<string>();
 
   constructor(doc: Document, html: string, tokens: Record<string, string>, direction?: Direction) {
     ensureStyle(doc);
@@ -84,6 +85,10 @@ export class Popover {
   update(html: string, tokens: Record<string, string>, direction: Direction = 'ltr'): void {
     this.direction = direction;
     this.el.dir = direction;
+    const names = new Set(Object.keys(tokens));
+    for (const name of this.tokenNames)
+      if (!names.has(name)) this.el.style.removeProperty(`--${name}`);
+    this.tokenNames = names;
     for (const [name, value] of Object.entries(tokens))
       this.el.style.setProperty(`--${name}`, value);
     if (html === this.html) return;
