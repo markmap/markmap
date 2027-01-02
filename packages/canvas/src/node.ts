@@ -83,6 +83,17 @@ const FALLBACK_FAMILIES = [
   'Khmer Sangam MN',
   'Myanmar Sangam MN',
   'Kefa',
+  'Kefa III',
+  'Kohinoor Bangla',
+  'Kohinoor Gujarati',
+  'Kohinoor Telugu',
+  'Mukta Mahee',
+  'Noto Sans Kannada',
+  'Noto Sans Oriya',
+  'Malayalam Sangam MN',
+  'Tamil Sangam MN',
+  'Lao Sangam MN',
+  // Covers many scripts but cannot join the letters of some, so it goes last.
   'Arial Unicode MS',
   // Windows
   'Microsoft YaHei',
@@ -111,7 +122,8 @@ export function fontFallback(
   wanted: readonly string[] = FALLBACK_FAMILIES,
 ): string {
   const installed = new Set(available);
-  return wanted
+  // Some families are listed for more than one system.
+  return [...new Set(wanted)]
     .filter((family) => installed.has(family))
     .map((family) => `"${family}"`)
     .join(', ');

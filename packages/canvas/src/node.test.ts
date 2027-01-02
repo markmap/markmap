@@ -124,6 +124,18 @@ describe('fontFallback', () => {
   ])('reaches Hindi and Thai on %s, after the emoji', (_, [theme, thai, hindi, emoji]) => {
     expect(fontFallback([theme, thai, hindi, emoji])).toBe(`"${emoji}", "${hindi}", "${thai}"`);
   });
+
+  it.each(['Kohinoor Bangla', 'Kohinoor Telugu', 'Noto Sans Oriya', 'Malayalam Sangam MN'])(
+    'prefers %s to Arial Unicode MS, which cannot shape its script',
+    (family) => {
+      expect(fontFallback(['Arial Unicode MS', family])).toBe(`"${family}", "Arial Unicode MS"`);
+    },
+  );
+
+  it('finds the Ethiopic font of macOS under its old and new name', () => {
+    expect(fontFallback(['Kefa'])).toBe('"Kefa"');
+    expect(fontFallback(['Kefa III'])).toBe('"Kefa III"');
+  });
 });
 
 describe('local images', () => {
