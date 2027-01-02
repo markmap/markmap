@@ -37,6 +37,7 @@ import { TeX } from '@mathjax/src/js/input/tex.js';
 import { mathjax } from '@mathjax/src/js/mathjax.js';
 import { SVG } from '@mathjax/src/js/output/svg.js';
 import type { Primitive } from '@markmap/core';
+import { DECLARE_PACKAGE } from './declare';
 import { type SvgNode, svgToPrimitives } from './shapes';
 
 /** A formula as self-contained SVG, measured in ex. */
@@ -97,7 +98,7 @@ const adaptor = liteAdaptor();
 RegisterHTMLHandler(adaptor);
 const doc = mathjax.document('', {
   InputJax: new TeX({
-    packages: SAFE_PACKAGES,
+    packages: [...SAFE_PACKAGES, DECLARE_PACKAGE],
     // Every formula shares this document, and the same one is converted again when its map
     // or note is. The labels stay, so that \ref can point to another formula.
     ignoreDuplicateLabels: true,
