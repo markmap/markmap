@@ -193,7 +193,6 @@ export class Markmap {
       if (event.sourceEvent) {
         this.zoomTween.stop();
         this.pin = undefined;
-        this.fitAfterLoad = undefined;
       }
       this.backend.setTransform(event.transform);
       this.positionPopover();
