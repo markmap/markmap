@@ -1,5 +1,4 @@
 import type {
-  AtomSize,
   ContentPlugin,
   Inline,
   InlineContext,
@@ -69,16 +68,7 @@ function fit(given: ImageData, natural: Size | undefined): Size | undefined {
 const guess = ({ width, height }: ImageData): Size =>
   width || height ? { width: width ?? height!, height: height ?? width! } : PLACEHOLDER;
 
-/** Size of an image's alt text, drawn in place of the image. */
-function altSize(alt: string, style: TextStyle, ctx: InlineContext): AtomSize {
-  const { font } = style;
-  return {
-    width: ctx.measurer.measure(replaceInvalidXmlChars(alt), font),
-    height: font.lineHeight,
-    baseline: (font.lineHeight + font.size * 0.7) / 2,
-  };
-}
-
+/** The alt text of an image that is laid out but turns out not to load when it is drawn. */
 function altText(
   alt: string | null | undefined,
   box: Rect,
@@ -86,12 +76,12 @@ function altText(
   ctx: InlineContext,
 ): Primitive[] {
   if (!alt) return [];
-  const { baseline } = altSize(alt, style, ctx);
+  const { font } = style;
   const run = {
     text: replaceInvalidXmlChars(alt),
     x: 0,
-    y: baseline,
-    font: style.font,
+    y: (font.lineHeight + font.size * 0.7) / 2,
+    font,
     fill: style.fill,
     ...(ctx.direction === 'rtl' && { direction: ctx.direction }),
   };
@@ -148,15 +138,15 @@ export function createImageContent(options: ImageContentOptions = {}): ContentPl
     name: 'images',
     atoms: {
       image: {
-        measure(inline, style, ctx) {
+        measure(inline, _style, ctx) {
           const size = imageSize(inline, ctx);
           // Images sit on the baseline, like a tall letter.
-          return size ? { ...size, baseline: size.height } : altSize(inline.alt ?? '', style, ctx);
+          return size && { ...size, baseline: size.height };
         },
         render(inline, box, style, ctx): Primitive[] {
-          const src = imageSize(inline, ctx) && sanitizeImageUrl(inline.url);
+          const src = sanitizeImageUrl(inline.url);
+          if (!src) return [];
           const alt = altText(inline.alt, box, style, ctx);
-          if (!src) return alt;
           const { x, y, width: w, height: h } = box;
           const image: Primitive = { kind: 'image', x, y, w, h, src };
           // The text may be wider than an image sized for the layout.
