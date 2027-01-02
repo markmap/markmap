@@ -41,6 +41,7 @@ Options:
 ```
 
 Use `-` as the file to read from stdin. Images honor frontmatter and folds.
+With `colorScheme: auto`, SVG follows the reader's system setting and PNG uses light colors.
 
 Use `markmap notes.md --opml` to write `notes.opml` for import into other outliners.
 The export keeps the hierarchy and the plain text of each label, including folded
