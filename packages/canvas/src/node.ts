@@ -83,7 +83,7 @@ const FALLBACK_FAMILIES = [
   'Khmer Sangam MN',
   'Myanmar Sangam MN',
   'Kefa',
-  'Kefa III',
+  'Kefa III', // Kefa on newer versions
   'Kohinoor Bangla',
   'Kohinoor Gujarati',
   'Kohinoor Telugu',

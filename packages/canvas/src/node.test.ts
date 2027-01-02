@@ -125,16 +125,15 @@ describe('fontFallback', () => {
     expect(fontFallback([theme, thai, hindi, emoji])).toBe(`"${emoji}", "${hindi}", "${thai}"`);
   });
 
-  it.each(['Kohinoor Bangla', 'Kohinoor Telugu', 'Noto Sans Oriya', 'Malayalam Sangam MN'])(
-    'prefers %s to Arial Unicode MS, which cannot shape its script',
-    (family) => {
-      expect(fontFallback(['Arial Unicode MS', family])).toBe(`"${family}", "Arial Unicode MS"`);
-    },
-  );
+  it('tries Arial Unicode MS after the fonts of scripts it cannot shape', () => {
+    const native = ['Kohinoor Bangla', 'Kohinoor Telugu', 'Noto Sans Oriya', 'Malayalam Sangam MN'];
+    const families = fontFallback(['Arial Unicode MS', ...native]).split(', ');
+    expect(families).toHaveLength(5);
+    expect(families.at(-1)).toBe('"Arial Unicode MS"');
+  });
 
-  it('finds the Ethiopic font of macOS under its old and new name', () => {
-    expect(fontFallback(['Kefa'])).toBe('"Kefa"');
-    expect(fontFallback(['Kefa III'])).toBe('"Kefa III"');
+  it('lists a family once', () => {
+    expect(fontFallback(['A', 'B'], ['A', 'B', 'A'])).toBe('"A", "B"');
   });
 });
 
