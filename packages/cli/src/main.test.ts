@@ -275,6 +275,12 @@ markmap:
     expect(open).not.toHaveBeenCalled();
   });
 
+  it('keeps the automatic color scheme in SVG exports', async () => {
+    const markdown = '---\nmarkmap:\n  colorScheme: auto\n---\n# Plan';
+    expect(await run(['-', '--svg', '-o', '-'], markdown)).toBe(0);
+    expect(out).toContain('@media (prefers-color-scheme: dark)');
+  });
+
   it('replaces characters XML forbids in SVG text, as OPML does', async () => {
     // Backspace and ESC come along when text is copied out of terminals and PDFs.
     await run(['-', '--svg', '-o', '-'], '# A\u0008B\n\n- one\u001btwo\n- lone\ud800\ufffe');

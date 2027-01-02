@@ -142,8 +142,7 @@ function documentOptions({ frontmatter }: ParseResult, io: Io) {
     frontmatter.markmap,
   );
   warnings.forEach(warnWith(io));
-  const colorScheme = json.colorScheme === 'dark' ? ('dark' as const) : ('light' as const);
-  return { options, colorScheme, foldLevel: json.foldLevel };
+  return { options, colorScheme: json.colorScheme, foldLevel: json.foldLevel };
 }
 
 async function loadNodeCanvas() {
@@ -182,7 +181,7 @@ async function writePng({ markdown, file }: Source, io: Io) {
   const { options, colorScheme, foldLevel } = documentOptions(parsed, io);
   return canvas.renderPNG(parsed.root, {
     ...options,
-    colorScheme,
+    colorScheme: colorScheme === 'dark' ? 'dark' : 'light',
     baseDir: file && dirname(file),
     folded: startFolded(parsed.root, foldLevel),
   });
