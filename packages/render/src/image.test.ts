@@ -14,6 +14,16 @@ const images = (primitives: Primitive[]): Extract<Primitive, { kind: 'image' }>[
 /** The text of the root's label. */
 const runs = (result: RenderResult) => result.state.nodes[0].text.runs;
 
+/** Lines of the last label when its images are blocked, at 12 characters a line. */
+const lines = (md: string) => {
+  const result = renderTree(parse(md).root, {
+    measurer: { measure: (text) => text.length * 10 },
+    plugins: [basicContent, createImageContent({ allow: () => false })],
+    wrapWidth: 120,
+  });
+  return result.state.nodes.at(-1)!.text.runs.map((run) => run.text);
+};
+
 function setup(options: ImageContentOptions = {}, wrapWidth = 0) {
   const plugins = [basicContent, createImageContent(options), noteContent];
   return (md: string) =>
@@ -86,6 +96,14 @@ describe('image content', () => {
       wrapWidth: 100,
     });
     expect(runs(result).map((run) => run.text)).toEqual(['See a', 'chart of', 'sales here']);
+  });
+
+  it('breaks lines at the edges of alt text, not inside its words', () => {
+    expect(lines('# ![screenshot](a.png)![diagram](b.png)')).toEqual(['screenshot', 'diagram']);
+    expect(lines('# logo![screenshot](a.png)')).toEqual(['logo', 'screenshot']);
+    expect(lines('# ![screenshot](a.png)diagram')).toEqual(['screenshot', 'diagram']);
+    // Punctuation stays with the alt text.
+    expect(lines('# seen ![diagram](a.png). Next')).toEqual(['seen', 'diagram.', 'Next']);
   });
 
   it('measures and draws alt text without characters XML forbids', () => {
