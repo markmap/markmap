@@ -242,8 +242,8 @@ function toUnits(items: Item[], ctx: InlineContext): Unit[] {
   return units;
 }
 
-/** Break a unit wider than the line into grapheme-sized units, each with its padding. */
-function splitUnit(unit: Unit, ctx: InlineContext): Unit[] {
+/** Split an oversized unit, preserving padding and punctuation pairs when they fit. */
+function splitUnit(unit: Unit, ctx: InlineContext, wrapWidth: number): Unit[] {
   const result: Unit[] = [];
   let afterStartPad = false;
   const add = (item: Item) => {
@@ -263,7 +263,25 @@ function splitUnit(unit: Unit, ctx: InlineContext): Unit[] {
       add({ ...item, text: segment, width });
     }
   }
-  return result;
+  const parts: Unit[] = [];
+  for (const part of result) {
+    const previous = parts.at(-1);
+    const before = previous?.items.at(-1);
+    const after = part.items[0];
+    if (
+      previous &&
+      before?.kind === 'text' &&
+      after?.kind === 'text' &&
+      !/^\s+$/.test(before.text) &&
+      !/^\s+$/.test(after.text) &&
+      (NO_BREAK_AFTER.test(before.text) || NO_BREAK_BEFORE.test(after.text)) &&
+      previous.width + part.width <= wrapWidth
+    ) {
+      previous.items.push(...part.items);
+      previous.width += part.width;
+    } else parts.push(part);
+  }
+  return parts;
 }
 
 /** `hard` lines start after a line break in the content, others where the label wrapped. */
@@ -301,9 +319,9 @@ function breakLines(units: Unit[], wrapWidth: number, ctx: InlineContext): Line[
       while (line.at(-1)?.space) lineWidth -= line.pop()!.width;
       lines.push([]);
       lineWidth = 0;
-      if (unit.width > wrapWidth) return void splitUnit(unit, ctx).forEach(push);
+      if (unit.width > wrapWidth) return void splitUnit(unit, ctx, wrapWidth).forEach(push);
     } else if (wrapWidth > 0 && !line.length && unit.width > wrapWidth) {
-      const parts = splitUnit(unit, ctx);
+      const parts = splitUnit(unit, ctx, wrapWidth);
       if (parts.length > 1) return void parts.forEach(push);
     }
     lines.at(-1)!.push(unit);

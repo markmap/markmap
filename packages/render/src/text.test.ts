@@ -149,6 +149,45 @@ describe('layoutText', () => {
     expect(lines(text('（重要内容）'), 30)).toEqual(['（重要', '内容）']);
   });
 
+  it('keeps punctuation together when splitting oversized units', () => {
+    const value = 'important(重要)';
+    const cases = [
+      [50, ['impor', 'tant', '(重要)']],
+      [40, ['impo', 'rtan', 't(重', '要)']],
+      [60, ['import', 'ant(重', '要)']],
+    ] as const;
+    for (const [wrapWidth, expected] of cases) {
+      expect(lines(text(value), wrapWidth)).toEqual(expected);
+      expect(layout(text(value), { wrapWidth }).width).toBeLessThanOrEqual(wrapWidth);
+    }
+    expect(lines(text('abcde,'), 50)).toEqual(['abcd', 'e,']);
+    expect(lines(text('important(“重要”)'), 50)).toEqual(['impor', 'tant', '(“重', '要”)']);
+  });
+
+  it('preserves explicit breaks and allows punctuation to split when it cannot fit', () => {
+    const value = 'important(重要)';
+    expect(lines(text(value), 10)).toEqual([...value]);
+    expect(lines(text(value), 0)).toEqual([value]);
+    expect(lines(text('aaaa( 重要)'), 50)).toEqual(['aaaa(', '重要)']);
+    expect(lines([...text('aaaa('), { type: 'break' }, ...text('重要)')], 50)).toEqual([
+      'aaaa(',
+      '重要)',
+    ]);
+  });
+
+  it('does not make a line overfull by joining punctuation to padded text', () => {
+    const plugin: ContentPlugin = {
+      name: 'padded',
+      styles: { strong: () => ({ decoration: { padding: 2 } }) },
+    };
+    const result = layout(
+      [...text('abc('), { type: 'strong', children: text('重') }, ...text(')')],
+      { plugins: [...defaultContentPlugins, plugin], wrapWidth: 20 },
+    );
+    expect(result.width).toBe(20);
+    expect(result.runs.map((run) => run.text)).toEqual(['ab', 'c(', '重', ')']);
+  });
+
   it('keeps punctuation attached to words', () => {
     expect(lines(text('aa bb, cc'), 50)).toEqual(['aa', 'bb,', 'cc']);
   });
