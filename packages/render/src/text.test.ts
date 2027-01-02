@@ -137,6 +137,18 @@ describe('layoutText', () => {
     }
   });
 
+  it('does not leave opening brackets and quotes at the end of a line', () => {
+    expect(lines(text('中文说明（重要）'), 50)).toEqual(['中文说明', '（重要）']);
+    expect(lines(text('中文说明(重要)'), 50)).toEqual(['中文说明', '(重要)']);
+    expect(lines(text('中文说明“《重要》”'), 60)).toEqual(['中文说明', '“《重要》”']);
+    expect(lines([...text('中文说明（'), code('重要'), ...text('）')], 60)).toEqual([
+      '中文说明',
+      '（重要）',
+    ]);
+    // Longer text in brackets still wraps.
+    expect(lines(text('（重要内容）'), 30)).toEqual(['（重要', '内容）']);
+  });
+
   it('keeps punctuation attached to words', () => {
     expect(lines(text('aa bb, cc'), 50)).toEqual(['aa', 'bb,', 'cc']);
   });
@@ -287,6 +299,38 @@ describe('layoutText', () => {
         ['b', 0, 22],
       ],
     });
+  });
+
+  it('keeps an opening bracket on the same line as the atom after it', () => {
+    let width = 20;
+    const box: ContentPlugin = {
+      name: 'box',
+      atoms: {
+        footnoteReference: {
+          measure: () => ({ width, height: 10, baseline: 10 }),
+          render: (_inline, { x, y, width: w, height: h }) => [{ kind: 'rect', x, y, w, h }],
+        },
+      },
+    };
+    const place = () => {
+      const { runs, primitives } = layout(
+        [...text('aaa ('), { type: 'footnoteReference', identifier: 'x' }, ...text(')')],
+        { plugins: [...defaultContentPlugins, box], wrapWidth: 60 },
+      );
+      const atom = primitives.find((p) => p.kind === 'rect') as { x: number; y: number };
+      return { atom: [atom.x, atom.y], runs: runs.map((r) => [r.text, r.x, r.y]) };
+    };
+    expect(place()).toEqual({
+      atom: [10, 12],
+      runs: [
+        ['aaa', 0, 9.5],
+        ['(', 0, 22],
+        [')', 30, 22],
+      ],
+    });
+    // Nothing to keep together when the atom needs a line of its own.
+    width = 60;
+    expect(place()).toMatchObject({ atom: [0, 24] });
   });
 
   it('breaks after an atom when it cannot share a line with the text stuck to it', () => {

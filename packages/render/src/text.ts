@@ -154,6 +154,8 @@ const CJK = /[⺀-鿿가-힣豈-﫿＀-￯]/u;
 const NO_BREAK_SPACE = /^[\u00a0\u2007\u202f]/;
 /** Characters that must not start a line. */
 const NO_BREAK_BEFORE = /^[\p{Pe}\p{Pf}\p{Po}、。，！？\u00a0\u2007\u202f]/u;
+/** Opening brackets and quotes, which must not end a line. */
+const NO_BREAK_AFTER = /[\p{Ps}\p{Pi}]$/u;
 
 function addItem(unit: Unit, item: Item) {
   unit.items.push(item);
@@ -168,6 +170,8 @@ function toUnits(items: Item[], ctx: InlineContext): Unit[] {
   let prevSpace = true;
   let prevAtom = false;
   let prevText = '';
+  /** Whether an opening bracket or quote holds on to what comes next. */
+  const stuck = () => !prevAtom && NO_BREAK_AFTER.test(prevText);
   const start = (space: boolean) => {
     current = { items: [], width: 0, space, newline: false };
     units.push(current);
@@ -187,7 +191,7 @@ function toUnits(items: Item[], ctx: InlineContext): Unit[] {
       continue;
     }
     if (item.kind === 'atom') {
-      const unit = start(false);
+      const unit = current && stuck() ? current : start(false);
       addStartPads(unit);
       addItem(unit, item);
       prevSpace = false;
@@ -214,6 +218,7 @@ function toUnits(items: Item[], ctx: InlineContext): Unit[] {
         ((prevAtom ||
           (CJK.test(segment[0]) && !NO_BREAK_SPACE.test(prevText)) ||
           CJK.test(prevText.at(-1) ?? '')) &&
+          !stuck() &&
           !NO_BREAK_BEFORE.test(segment));
       const value = blank ? ' ' : replaceInvalidXmlChars(segment);
       const unit =
