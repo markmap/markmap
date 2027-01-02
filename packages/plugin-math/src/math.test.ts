@@ -40,6 +40,15 @@ describe('texToSvg', () => {
     expect(long.body.match(/<path/g)!.length).toBeGreaterThanOrEqual(6);
   });
 
+  it('converts a formula with a label again', () => {
+    const first = texToSvg('x\\tag{1}\\label{a}', true);
+    expect(texToSvg('x\\tag{1}\\label{a}', true)).toEqual(first);
+    // Other formulas can still refer to it, also after an edit.
+    expect(texToSvg('\\ref{a}', false).body).toContain('data-c="31"');
+    texToSvg('x\\tag{2}\\label{a}', true);
+    expect(texToSvg('\\ref{a}', false).body).toContain('data-c="32"');
+  });
+
   it('rejects invalid TeX and cannot make links', () => {
     expect(() => texToSvg('\\frac{a', false)).toThrow(/close brace/);
     const svg = texToSvg('\\href{javascript:alert(1)}{x}', false);
