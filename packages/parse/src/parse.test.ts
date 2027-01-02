@@ -52,6 +52,17 @@ describe('parse', () => {
     expect(root.children).toHaveLength(2);
   });
 
+  it.each(['2026', 'true'])('shows the frontmatter title %s', (title) => {
+    const { root, frontmatter } = parse(`---\ntitle: ${title}\n---\n- a\n- b`);
+    expect(toPlainText(root.content)).toBe(title);
+    expect(frontmatter.title).not.toBeTypeOf('string');
+  });
+
+  it.each(['', 'null'])('ignores the frontmatter title %j', (title) => {
+    const { root } = parse(`---\ntitle: ${title}\n---\n- a\n- b`);
+    expect(root.content).toEqual([]);
+  });
+
   it('prefers the frontmatter title over a single H1', () => {
     const { root, frontmatter } = parse('---\ntitle: T\nfoo: 1\n---\n\n# H1');
     expect(frontmatter).toEqual({ title: 'T', foo: 1 });

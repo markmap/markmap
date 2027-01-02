@@ -27,7 +27,7 @@ export interface ParseResult {
 export function parse(markdown: string, options: ParseOptions = {}): ParseResult {
   const { mdast, gfm } = parseMdast(markdown, options.plugins ?? []);
   const frontmatter = readFrontmatter(mdast);
-  const title = typeof frontmatter.title === 'string' ? frontmatter.title : undefined;
+  const title = String(frontmatter.title ?? '');
   return { root: toTree(mdast, { title }), frontmatter, gfm };
 }
 
