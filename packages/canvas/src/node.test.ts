@@ -116,6 +116,25 @@ describe('fontFallback', () => {
     );
     expect(fontFallback([], ['A'])).toBe('');
   });
+
+  it.each([
+    ['macOS', ['Helvetica', 'Arial Unicode MS', 'Kohinoor Devanagari', 'Apple Color Emoji']],
+    ['Windows', ['Segoe UI', 'Leelawadee UI', 'Nirmala UI', 'Segoe UI Emoji']],
+    ['Linux', ['Liberation Sans', 'Noto Sans Thai', 'Noto Sans Devanagari', 'Noto Color Emoji']],
+  ])('reaches Hindi and Thai on %s, after the emoji', (_, [theme, thai, hindi, emoji]) => {
+    expect(fontFallback([theme, thai, hindi, emoji])).toBe(`"${emoji}", "${hindi}", "${thai}"`);
+  });
+
+  it('tries Arial Unicode MS after the fonts of scripts it cannot shape', () => {
+    const native = ['Kohinoor Bangla', 'Kohinoor Telugu', 'Noto Sans Oriya', 'Malayalam Sangam MN'];
+    const families = fontFallback(['Arial Unicode MS', ...native]).split(', ');
+    expect(families).toHaveLength(5);
+    expect(families.at(-1)).toBe('"Arial Unicode MS"');
+  });
+
+  it('lists a family once', () => {
+    expect(fontFallback(['A', 'B'], ['A', 'B', 'A'])).toBe('"A", "B"');
+  });
 });
 
 describe('local images', () => {
